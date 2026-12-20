@@ -54,6 +54,10 @@ def _parser():
         )
         cmd.add_argument("--max-extra", type=int, nargs="+", metavar="N", default=(),
                          help="Also run the hybrid with each non-negative detour cap, e.g. 0 2.")
+        cmd.add_argument(
+            "--prune", action="store_true",
+            help="Prune redundant distance-cap rechecks with suffix absorption and lower bounds.",
+        )
         cmd.add_argument("--csv", type=Path, metavar="PATH", help="Save per-policy results.")
         cmd.add_argument(
             "--force", action="store_true",
@@ -65,6 +69,8 @@ def _parser():
 def _cases(args):
     if args.force and not args.csv:
         raise ValueError("--force requires --csv")
+    if args.prune and not args.max_extra:
+        raise ValueError("--prune requires --max-extra")
     if len(set(args.lead)) != len(args.lead):
         raise ValueError("each --lead value must be unique")
     if len(set(args.max_extra)) != len(args.max_extra) or any(d < 0 for d in args.max_extra):
@@ -108,7 +114,9 @@ def main(argv=None) -> int:
         return int(exc.code)
     try:
         rows = []
-        custom = {f"cap{d}": partial(limited, max_extra=d) for d in args.max_extra}
+        tag = "p" if args.prune else ""
+        custom = {f"cap{d}{tag}": partial(limited, max_extra=d, prune=args.prune)
+                  for d in args.max_extra}
         for case, grid in _cases(args):
             rows.extend(benchmark(grid, leads=tuple(args.lead), block=args.block,
                                   policies=tuple(args.policies), case=case, custom=custom))

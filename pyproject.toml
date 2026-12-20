@@ -4,7 +4,7 @@ build-backend = "flit_core.buildapi"
 
 [project]
 name = "routelab-grid"
-version = "0.1.0"
+version = "0.2.0"
 description = "Paired grid replanning experiments with single-cell closures"
 readme = "README.md"
 license = {file = "LICENSE"}
@@ -34,4 +34,4 @@ name = "routelab"
 
 [tool.flit.sdist]
 include = ["LICENSE", "CITATION.cff", "examples/", "tests/", "CONTRIBUTING.md", "PROVENANCE.md", "CHANGELOG.md"]
-exclude = ["**/__pycache__", "**/*.pyc", "dist/", "outputs/", "experiment/"]
+exclude = ["**/__pycache__", "**/*.pyc", "dist/", "outputs/", "experiment/", "results/"]

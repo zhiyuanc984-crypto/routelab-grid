@@ -99,3 +99,86 @@ def erase_loops(path):
         clean.append(path[i])
         i = last[path[i]] + 1
     return clean
+
+
+def recheck_suffix(grid, width, start, path, block, candidate_steps, max_extra=0):
+    """Pruned branch-and-bound A* recheck with unblocked-suffix absorption.
+
+    Returns (better_route_or_None, extra_pops). When None is returned, no valid
+    route strictly shorter than (candidate_steps - max_extra) exists, proving
+    the candidate already satisfies the excess-distance bound. When a route is
+    returned, it is guaranteed to have the exact post-closure shortest length.
+    """
+    last_idx = len(path) - 1
+    goal = path[last_idx]
+    height = len(grid) // width
+    sy, sx = divmod(start, width)
+    gy, gx = divmod(goal, width)
+    h0 = abs(sx - gx) + abs(sy - gy)
+    threshold = candidate_steps - max_extra
+    if h0 >= threshold:
+        return None, 0
+
+    orig_steps = last_idx
+    for idx in range(block - 1, -1, -1):
+        if path[idx] == start:
+            orig_steps = last_idx - idx
+            break
+    if grid[path[block]] and (sx == gx or sy == gy) and orig_steps == h0:
+        if candidate_steps <= h0 + 2 + max_extra:
+            return None, 0
+
+    if any(grid[path[i]] for i in range(block + 1, last_idx + 1)):
+        suffix_rem = {goal: 0}
+    else:
+        suffix_rem = {path[i]: last_idx - i for i in range(block + 1, last_idx + 1)}
+
+    heap = [(h0, h0, start)]
+    best_g = {start: 0}
+    prev = {}
+    closed = set()
+    cutoff = threshold
+    best_join = None
+    best_join_parent = None
+
+    while heap:
+        if heap[0][0] >= cutoff:
+            break
+        f, h, cell = heappop(heap)
+        if cell in closed:
+            continue
+        closed.add(cell)
+        row, col = divmod(cell, width)
+        cost = f - h + 1
+        for x, y in ((col - 1, row), (col + 1, row), (col, row - 1), (col, row + 1)):
+            if 0 <= x < width and 0 <= y < height:
+                nxt = y * width + x
+                if grid[nxt]:
+                    continue
+                rem = suffix_rem.get(nxt)
+                if rem is not None:
+                    total = cost + rem
+                    if total < cutoff:
+                        cutoff = total
+                        best_join = nxt
+                        best_join_parent = cell
+                    continue
+                if cost < best_g.get(nxt, len(grid)):
+                    estimate = abs(x - gx) + abs(y - gy)
+                    nf = cost + estimate
+                    if nf < cutoff:
+                        best_g[nxt] = cost
+                        prev[nxt] = cell
+                        heappush(heap, (nf, estimate, nxt))
+
+    if best_join is None:
+        return None, len(closed)
+
+    prefix = [best_join_parent]
+    while prefix[-1] != start:
+        prefix.append(prev[prefix[-1]])
+    prefix.reverse()
+    if best_join == goal and len(suffix_rem) == 1:
+        return tuple(prefix) + (goal,), len(closed)
+    join_idx = last_idx - suffix_rem[best_join]
+    return tuple(prefix) + tuple(path[join_idx:]), len(closed)

@@ -2,8 +2,7 @@ cff-version: 1.2.0
 message: "If you use Route Lab in your research, please cite this software."
 title: "Route Lab: Paired Python Benchmark for Adaptive Grid Path Replanning"
 type: software
-version: 0.1.0
-date-released: "2026-12-19"
+version: 0.2.0
 license: MIT
 repository-code: "https://github.com/zhiyuanc984-crypto/routelab-grid"
 authors:

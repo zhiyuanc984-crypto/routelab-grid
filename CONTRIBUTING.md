@@ -9,7 +9,7 @@ Before opening a pull request, install the package in a clean Python 3.10+ envir
 ~~~console
 python -m pip install .
 python -I -m unittest discover -s tests -v
-python -I -m routelab demo --lead 1 4 8 --max-extra 0 2 --csv smoke.csv
+python -I -m routelab demo --lead 1 4 8 --max-extra 0 2 --prune --csv smoke.csv
 python -I examples/custom.py
 ~~~
 

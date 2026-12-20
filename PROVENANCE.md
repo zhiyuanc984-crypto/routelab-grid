@@ -8,16 +8,10 @@ The tree ensemble was fitted offline with XGBoost 3.1.3 on 9,000 synthetic `31x1
 
 No third-party benchmark maps, external datasets, or compiled wheels are distributed in this repository. Earlier cross-checks during local prototyping used warehouse maps from Nathan Sturtevant's [Moving AI Lab MAPF benchmarks](https://www.movingai.com/benchmarks/mapf.html) (Stern, R. et al., 2019, *Multi-Agent Pathfinding: Definitions, Variants, and Benchmarks*, SoCS, 151–158) under [ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/). Within this standalone package, `examples/detour.txt` is a synthetic `31x19` grid (`density=0.16`, `seed=2000004`) and `examples/aisle.txt` is a hand-authored corridor demonstration.
 
-## Exploratory 270-map comparison protocol
+## Exploratory 270-map comparison and held-out pruning validation
 
-The primary distance outcome in `examples/study.py` is total excess moves above the post-closure shortest path across reachable alerts, with unreachable alerts tallied separately. Secondary metrics include maximum excess moves, exact-optimum count, distance-cap rechecks, failed-patch retries, total A* pops, occupancy probes, and local CPU wall-clock time. Every compared strategy receives identical `Alert` objects.
+`examples/study.py` evaluates 270 deterministic connected grids starting from `seed 2,000,001`. `examples/ablation_pruning.py` evaluates suffix-absorbing branch-and-bound pruning (`prune=True`) both on the Stage 7 reference suite (`seed 2,000,001+`) and on an independent held-out validation suite of 270 unseen grids (`seed 5,000,001+`), verifying zero-detour optimality against an independent reverse breadth-first search across all 1,620 events.
 
-- **Map generation:** Generate 30 initially connected grids for each pair of size (`31x19`, `61x39`, `121x79`) and pre-conditioning wall probability (`0.16`, `0.26`, `0.36`), starting from seed `2000001 + 100000 * group_index` in row-major order and skipping disconnected draws.
-- **Paired closures:** Cycle closure fractions (`1/3`, `1/2`, `2/3` of initial path length, rounded down) across accepted grids and evaluate leads `(1, 4, 8)` on the same blocked cell (`270` maps, `810` correlated events).
-- **Verification:** An independent reverse breadth-first search checks initial and post-closure distances. The excess-distance guarantee of `limited` holds specifically for single-cell insertions on initially shortest four-neighbour unit-cost paths.
-- **Timing protocol:** Warm up each timed planner once over all events, then rotate planner execution order across six cyclic batches and report the median of batch means (excluding map loading, initial route planning, oracle verification, HTML rendering, and physical robot motion).
-- **Limitations:** Results reflect synthetic four-connected grids with fixed endpoint placement and single permanent closures. The bundled selector was trained only on `31x19` grids.
+## AI usage disclosure
 
-## AI assistance disclosure
-
-OpenAI Codex assisted in prototyping the initial algorithms, tests, synthetic experiments, and draft documentation across Stages 1–7. Google Gemini assisted in Stage 8 release packaging, visual UI verification, related-software comparison, and follow-up search-pruning experiments. The human author established the research direction—specifically prioritizing excess detour reduction and strict zero-detour guarantees—reviewed design choices, and verified deterministic test and benchmark outputs.
+The research problem, excess-detour evaluation criteria, core design trade-offs, and verification of deterministic outputs were defined and conducted by the human author (Zhiyuan Cheng). Generative AI tools (OpenAI Codex and Google Gemini) were used to generate the Python source code, test scripts, and initial English documentation drafts.

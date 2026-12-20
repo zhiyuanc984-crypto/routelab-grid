@@ -126,5 +126,72 @@ class BenchTests(unittest.TestCase):
         with redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()):
             self.assertEqual(main(["demo","--max-extra","0","2"]), 0)
             self.assertIn("cap2", out.getvalue())
+            self.assertEqual(main(["demo","--max-extra","0","2","--prune"]), 0)
+            self.assertIn("cap0p", out.getvalue())
+            self.assertEqual(main(["demo","--prune"]), 2)
             self.assertEqual(main(["demo","--max-extra","-1"]), 2)
             self.assertEqual(main(["demo","--max-extra","0","0"]), 2)
+
+    def test_pruned_recheck_preserves_exact_bounds_and_saves_pops(self):
+        e_line, = alerts(Grid.parse(".........\nS.......G"))
+        hybrid_line = solve(e_line, "hybrid")
+        pruned_line = limited(e_line, max_extra=0, prune=True)
+        self.assertEqual(pruned_line, hybrid_line)
+        self.assertFalse(pruned_line.over_budget)
+
+        aisle = Grid.load(Path(__file__).resolve().parents[1] / "examples" / "aisle.txt")
+        e_aisle, = alerts(aisle, leads=(4,))
+        unpruned = limited(e_aisle, max_extra=0, prune=False)
+        pruned = limited(e_aisle, max_extra=0, prune=True)
+        self.assertEqual(len(pruned.route) - 1, shortest(e_aisle))
+        self.assertLess(pruned.nodes, unpruned.nodes)
+
+        e_detour, = alerts(self.grid, leads=(4,), block=12)
+        for cap in (0, 2):
+            ans = limited(e_detour, max_extra=cap, prune=True)
+            self.assertEqual(len(ans.route) - 1, 30)
+            self.assertTrue(ans.over_budget and ans.fallback)
+
+        with self.assertRaises(ValueError):
+            limited(e_detour, max_extra=0, prune=1)
+
+    def test_pruned_exhaustive_four_by_three_and_random_grids(self):
+        for mask in range(1 << 10):
+            walls = (False,) + tuple(bool(mask & 1 << k) for k in range(10)) + (False,)
+            grid = Grid(4, 3, walls, 0, 11)
+            try:
+                e, = alerts(grid)
+            except ValueError:
+                continue
+            for b in range(1, len(e.path) - 1):
+                ev, = alerts(grid, block=b)
+                optimum = shortest(ev)
+                for cap in (0, 1, 2):
+                    ans = limited(ev, max_extra=cap, prune=True)
+                    if optimum is None:
+                        self.assertFalse(ans.route)
+                    else:
+                        self.assertLessEqual(optimum, len(ans.route) - 1)
+                        self.assertLessEqual(len(ans.route) - 1, optimum + cap)
+                        self.assertLessEqual(ans.nodes, limited(ev, max_extra=cap, prune=False).nodes)
+
+        for seed in range(5_000_001, 5_000_040):
+            grid = Grid.random(31, 19, 0.26, seed)
+            try:
+                alerts(grid, leads=(1, 3))
+            except ValueError:
+                continue
+            rows = benchmark(
+                grid,
+                leads=(1, 3),
+                policies=("global", "hybrid"),
+                custom={
+                    "cap0p": partial(limited, max_extra=0, prune=True),
+                    "cap2p": partial(limited, max_extra=2, prune=True),
+                },
+            )
+            for row in rows:
+                if row.reachable and row.policy == "cap0p":
+                    self.assertEqual(row.extra, 0)
+                if row.reachable and row.policy == "cap2p":
+                    self.assertLessEqual(row.extra, 2)

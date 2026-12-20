@@ -17,6 +17,6 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m pip install .
       - run: python -I -m unittest discover -s tests -v
-      - run: python -I -m routelab demo --lead 1 4 8 --max-extra 0 2 --csv smoke.csv
+      - run: python -I -m routelab demo --lead 1 4 8 --max-extra 0 2 --prune --csv smoke.csv
       - run: python -I examples/custom.py
       - run: python -I examples/render_map.py examples/aisle.txt test-map.html --lead 4

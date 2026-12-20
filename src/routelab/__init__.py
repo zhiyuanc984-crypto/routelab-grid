@@ -2,6 +2,6 @@
 from .bench import POLICIES, Alert, Plan, Result, alerts, benchmark, limited, repair, solve, write_csv
 from .maps import Grid
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = ["POLICIES", "Alert", "Grid", "Plan", "Result", "alerts", "benchmark",
            "limited", "repair", "solve", "write_csv"]

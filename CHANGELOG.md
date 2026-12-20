@@ -1,5 +1,11 @@
 # Change log
 
+## 0.2.0 — 2026-12-20
+
+- Added `prune=True` option to `limited()` (and `--prune` to the `routelab` CLI) implementing suffix-absorbing branch-and-bound A* rechecks plus a zero-pop straight-corridor parity certificate.
+- Preserved exact zero-detour (`max_extra=0`) and bounded-detour (`max_extra=k`) guarantees while cutting `cap0` recheck A* node expansions by ~45–46% across the Stage 7 reference set and a held-out 270-map validation set (`examples/ablation_pruning.py`).
+- Kept default `limited(..., prune=False)` 100% bit-for-bit compatible with `0.1.0` benchmark digests.
+
 ## 0.1.0 — 2026-12-19
 
 Initial public development release.

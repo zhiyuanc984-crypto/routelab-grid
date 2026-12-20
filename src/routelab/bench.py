@@ -134,21 +134,37 @@ def solve(event: Alert, policy: str) -> Plan:
     return repair(event, local=local, probes=probes+len(checked), model_calls=1)
 
 
-def limited(event: Alert, *, max_extra: int = 0, base: str = "hybrid") -> Plan:
+def limited(event: Alert, *, max_extra: int = 0, base: str = "hybrid",
+            prune: bool = False) -> Plan:
     """Keep a repaired route only if its length meets a sufficient bound.
 
     The original shortest suffix lower-bounds the new optimum after adding
     one wall. No comparison route is computed unless the candidate exceeds
-    this conservative limit. Both attempts contribute to the search count.
+    this conservative limit. When prune=True, rechecks absorb on the unblocked
+    original suffix and terminate early once A* lower bounds certify the
+    candidate already meets max_extra.
     """
     if type(max_extra) is not int or max_extra < 0:
         raise ValueError("max_extra must be a non-negative integer")
+    if type(prune) is not bool:
+        raise ValueError("prune must be True or False")
     candidate = solve(event, base)
     if not candidate.local or candidate.fallback:
         return candidate
     original = len(event.path) - 1 - (event.block - event.lead)
-    if len(candidate.route)-1 <= original + max_extra:
+    cand_steps = len(candidate.route) - 1
+    if cand_steps <= original + max_extra:
         return candidate
+    if prune:
+        better, extra_nodes = _search.recheck_suffix(
+            event.walls, event.width, event.start, event.path,
+            event.block, cand_steps, max_extra,
+        )
+        if better is None and extra_nodes == 0:
+            return candidate
+        chosen = candidate.route if better is None else better
+        return Plan(chosen, candidate.nodes + extra_nodes, local=True, fallback=True,
+                    probes=candidate.probes, model_calls=candidate.model_calls, over_budget=True)
     full = repair(event, local=False)
     return Plan(full.route, candidate.nodes+full.nodes, local=True, fallback=True,
                 probes=candidate.probes, model_calls=candidate.model_calls, over_budget=True)
