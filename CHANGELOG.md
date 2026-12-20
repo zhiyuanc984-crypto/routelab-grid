@@ -1,5 +1,11 @@
 # Change log
 
+## 0.4.0 — 2026-12-20
+
+- Added `DStarTrip` for incremental replanning over persistent closures and a paired replay API, `paired_trip`. The existing single-alert planner retains snapshot isolation.
+- Added `routelab trip`, route CSV export and a study with independent shortest-distance checks, paired timing logs, replay verification and an offline Chinese/English report (`examples/study_trips.py`, `examples/render_trips.py`).
+- Expanded automated `unittest` suite to 49 tests while keeping `0.1.0`–`0.3.0` single-alert outputs unchanged.
+
 ## 0.3.0 — 2026-12-20
 
 - Added pure-stdlib stateful incremental D* Lite baseline (`DStarLitePlanner`, `dstar_planner`, CLI `--dstar`, and optional `render_map.py --dstar` viewer tab) with per-alert snapshot isolation so paired multi-lead experiments never leak state.

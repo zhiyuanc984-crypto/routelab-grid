@@ -17,6 +17,18 @@ Because stateful incremental planners invest extra computation and memory before
 1. **Pre-trip setup ledger (per map):** Forward A* initial route search (required by stateless route-based policies `hybrid` and `cap0p`) versus D* Lite initial backward tree construction.
 2. **Mid-trip response ledger (per event):** State updates / A* pops and cyclic-batch median wall-clock latency upon receiving the closure alert, validated against an independent reverse breadth-first search.
 
+## Repeated closure study
+
+`examples/study_trips.py` starts with 30 distinct initially reachable grids per combination of width × height (31 × 19, 61 × 39, 121 × 79) and nominal wall probability (16%, 26%, 36%). The first seed is 7,000,001 plus 100,000 times the zero-based stratum index in size-major order. Every map has two schedules with up to 16 permanent closures. Each planner starts fresh on each schedule.
+
+The simulator advances one cell on the most recent cap0p shortest path. Both methods face the same positions and closures. These choices can favor a planner whose own tied route misses the obstacle. The column `dstar_prior_hit` records membership of the closure in D* Lite's previous path. Direct blocks the fourth cell ahead. Stress tries leads 4, 3, 5, 2, 6, 1, 7, 8 in order, skipping the goal and beyond. It takes the first reachable case. If none work, the fourth cell closes and the run stops. Both schedules stop when too short to place the preferred closure. The simulator verifies both responses against breadth-first search (BFS) and checks the returned routes.
+
+Six rounds replay the saved inputs in alternating traversal order. Each planner goes first three times per trip. Each timed call must reproduce the audited plan. Row zero measures setup through route extraction. Later rows in `times.csv` give cumulative nanoseconds, including setup. Timers exclude simulation, BFS, alert assembly, verification, file access and movement. The study uses one process and a warmed selector. Machine load can affect the results.
+
+For each planner the report shows the median across rounds of the mean cumulative time over the specified maps. Direct includes each trip to its stopping point. A secondary calculation drops only the final failed invocation on disconnected trips. Stress curves use a fixed subset that remains connected through the limit. This favors more open maps. A first lead is the earliest positive closure count with a lower displayed group statistic (computed to 0.001 microseconds). A sustained lead covers every remaining measured point. Neither implies future performance. Per-map wins use the median paired difference in nanoseconds across rounds, with ties excluded from wins. Rounds share maps and alerts within one journey are dependent.
+
+`--check` regenerates events and compares the CSV byte for byte. It verifies the saved cumulative clocks, planner order, hashes and summary arithmetic. Timings themselves vary between runs.
+
 ## AI usage disclosure
 
-The research problem, evaluation trade-offs, two-ledger experimental comparison design, and verification of deterministic outputs were defined and conducted by the human author (Zhiyuan Cheng). Generative AI tools (OpenAI Codex and Google Gemini) were used to generate the Python source code, test scripts, and initial English documentation drafts.
+The research problem, excess-detour evaluation criteria, two-ledger and repeated-closure experimental comparison designs, and verification of deterministic outputs were defined and conducted by the human author (Zhiyuan Cheng). Generative AI tools (OpenAI Codex and Google Gemini) were used to generate the Python source code, test scripts, interactive HTML report templates, and initial English documentation drafts.

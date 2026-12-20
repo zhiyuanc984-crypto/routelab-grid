@@ -4,8 +4,8 @@ build-backend = "flit_core.buildapi"
 
 [project]
 name = "routelab-grid"
-version = "0.3.0"
-description = "Paired grid replanning experiments with single-cell closures"
+version = "0.4.0"
+description = "Paired grid replanning experiments with isolated and repeated closures"
 readme = "README.md"
 license = {file = "LICENSE"}
 authors = [{name = "Zhiyuan Cheng"}]

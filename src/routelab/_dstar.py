@@ -1,8 +1,7 @@
 """Pure-Python D* Lite (Koenig & Likhachev, 2002) for paired grid closures.
 
-Builds the backward search tree once on the initial unblocked grid, snapshots
-that pre-closure state, and replays incremental edge-closure updates for each
-paired Alert independently without cross-event state leakage.
+DStarLitePlanner snapshots the initial search for independent paired alerts.
+DStarTrip carries its search and permanent closures forward within one journey.
 """
 from __future__ import annotations
 
@@ -26,41 +25,39 @@ def _neighbors(cell: int, width: int, size: int):
         yield cell + width
 
 
-class DStarLitePlanner:
-    """Callable planner compatible with routelab.benchmark(..., custom=...)."""
+class _DStarCore:
+    """Shared reverse search, edge repair and path extraction."""
 
     def __init__(self, grid: Grid) -> None:
         if not isinstance(grid, Grid):
-            raise ValueError("DStarLitePlanner requires a Grid instance")
+            raise ValueError(f"{type(self).__name__} requires a Grid instance")
         self._width = grid.width
-        self._height = grid.height
         self._size = grid.width * grid.height
-        self._walls0 = grid.walls
-        self._start0 = grid.start
+        self._walls = list(grid.walls)
+        self._start = grid.start
         self._goal = grid.goal
-        self._diff_cache: tuple[int, tuple[int, ...]] | None = None
 
         g = [INF] * self._size
         rhs = [INF] * self._size
         rhs[self._goal] = 0
         gx, gy = self._goal % self._width, self._goal // self._width
-        sx0, sy0 = self._start0 % self._width, self._start0 // self._width
+        sx0, sy0 = self._start % self._width, self._start // self._width
         h_goal = abs(gx - sx0) + abs(gy - sy0)
 
         active: dict[int, tuple[int, int]] = {self._goal: (h_goal, 0)}
         heap: list[tuple[int, int, int]] = [(h_goal, 0, self._goal)]
 
         pops, refreshes = self._compute(
-            list(self._walls0), g, rhs, heap, active, self._start0, 0
+            self._walls, g, rhs, heap, active, self._start, 0
         )
         self.init_nodes = pops
         self.init_refreshes = refreshes
         self.last_refreshes = 0
 
-        self._g0 = g
-        self._rhs0 = rhs
-        self._heap0 = heap
-        self._active0 = active
+        self._g = g
+        self._rhs = rhs
+        self._heap = heap
+        self._active = active
 
     def _compute(
         self,
@@ -71,6 +68,7 @@ class DStarLitePlanner:
         active: dict[int, tuple[int, int]],
         s_start: int,
         km: int,
+        changed: tuple[int, ...] = (),
     ) -> tuple[int, int]:
         w = self._width
         size = self._size
@@ -106,6 +104,28 @@ class DStarLitePlanner:
                     return (k1, k2), u
                 heappop(heap)
             return (INF, INF), -1
+
+        affected_neighbors: set[int] = set()
+        for cell in changed:
+            if walls[cell]:
+                g[cell] = INF
+                rhs[cell] = INF
+                active.pop(cell, None)
+                for nb in _neighbors(cell, w, size):
+                    if not walls[nb]:
+                        affected_neighbors.add(nb)
+            else:
+                if cell != goal:
+                    rhs[cell] = min_rhs(cell)
+                update_vertex(cell)
+                for nb in _neighbors(cell, w, size):
+                    if not walls[nb]:
+                        affected_neighbors.add(nb)
+
+        for nb in affected_neighbors:
+            if nb != goal:
+                rhs[nb] = min_rhs(nb)
+            update_vertex(nb)
 
         expansions = 0
         refreshes = 0
@@ -149,103 +169,8 @@ class DStarLitePlanner:
 
         return expansions, refreshes
 
-    def _changed_cells(self, event: Alert) -> tuple[int, ...]:
-        cache = self._diff_cache
-        if cache is not None and cache[0] == id(event.walls):
-            b = event.blocked_cell
-            if len(cache[1]) == 1 and cache[1][0] == b and event.walls[b]:
-                return cache[1]
-        b_cell = event.blocked_cell
-        w0 = self._walls0
-        ew = event.walls
-        if (
-            0 <= b_cell < self._size
-            and not w0[b_cell]
-            and ew[b_cell]
-            and ew[:b_cell] == w0[:b_cell]
-            and ew[b_cell + 1:] == w0[b_cell + 1:]
-        ):
-            changed = (b_cell,)
-        else:
-            changed = tuple(i for i in range(self._size) if w0[i] != ew[i])
-        self._diff_cache = (id(ew), changed)
-        return changed
-
-    def __call__(self, event: Alert) -> Plan:
-        if (
-            not isinstance(event, Alert)
-            or event.width != self._width
-            or len(event.walls) != self._size
-            or event.goal != self._goal
-        ):
-            raise ValueError("Alert dimensions or goal do not match the D* Lite Grid")
-
-        walls = list(self._walls0)
-        g = self._g0.copy()
-        rhs = self._rhs0.copy()
-        heap = self._heap0.copy()
-        active = self._active0.copy()
-
-        s_curr = event.start
-        w = self._width
-        size = self._size
-        goal = self._goal
-        sx, sy = s_curr % w, s_curr // w
-        km = abs(self._start0 % w - sx) + abs(self._start0 // w - sy)
-
-        changed = self._changed_cells(event)
-        for cell in changed:
-            walls[cell] = event.walls[cell]
-
-        def calc_key(u: int) -> tuple[int, int]:
-            m = g[u] if g[u] <= rhs[u] else rhs[u]
-            if m >= INF:
-                return (INF, INF)
-            h = abs(u % w - sx) + abs(u // w - sy)
-            return (m + h + km, m)
-
-        def update_vertex(u: int) -> None:
-            if g[u] != rhs[u]:
-                key = calc_key(u)
-                active[u] = key
-                heappush(heap, (key[0], key[1], u))
-            elif u in active:
-                del active[u]
-
-        def min_rhs(s: int) -> int:
-            best = INF
-            for nxt in _neighbors(s, w, size):
-                if not walls[nxt] and g[nxt] + 1 < best:
-                    best = g[nxt] + 1
-            return best
-
-        affected_neighbors: set[int] = set()
-        for cell in changed:
-            if walls[cell]:
-                g[cell] = INF
-                rhs[cell] = INF
-                active.pop(cell, None)
-                for nb in _neighbors(cell, w, size):
-                    if not walls[nb]:
-                        affected_neighbors.add(nb)
-            else:
-                if cell != goal:
-                    rhs[cell] = min_rhs(cell)
-                update_vertex(cell)
-                for nb in _neighbors(cell, w, size):
-                    if not walls[nb]:
-                        affected_neighbors.add(nb)
-
-        for nb in affected_neighbors:
-            if nb != goal:
-                rhs[nb] = min_rhs(nb)
-            update_vertex(nb)
-
-        expansions, refreshes = self._compute(
-            walls, g, rhs, heap, active, s_curr, km
-        )
-        self.last_refreshes = refreshes
-
+    def _route(self, walls: list[bool], g: list[int], s_curr: int, expansions: int) -> Plan:
+        w, size, goal = self._width, self._size, self._goal
         if g[s_curr] >= INF:
             return Plan((), expansions)
 
@@ -269,6 +194,103 @@ class DStarLitePlanner:
             cur = best_nxt
 
         return Plan(tuple(route), expansions)
+
+
+class DStarLitePlanner(_DStarCore):
+    """Callable planner compatible with routelab.benchmark(..., custom=...)."""
+
+    def __init__(self, grid: Grid) -> None:
+        super().__init__(grid)
+        self._walls0 = grid.walls
+        self._diff_cache: tuple[tuple[bool, ...], tuple[int, ...]] | None = None
+
+    def _changed_cells(self, event: Alert) -> tuple[int, ...]:
+        cache = self._diff_cache
+        if cache is not None and cache[0] is event.walls:
+            b = event.blocked_cell
+            if len(cache[1]) == 1 and cache[1][0] == b and event.walls[b]:
+                return cache[1]
+        b_cell = event.blocked_cell
+        w0 = self._walls0
+        ew = event.walls
+        if (
+            0 <= b_cell < self._size
+            and not w0[b_cell]
+            and ew[b_cell]
+            and ew[:b_cell] == w0[:b_cell]
+            and ew[b_cell + 1:] == w0[b_cell + 1:]
+        ):
+            changed = (b_cell,)
+        else:
+            changed = tuple(i for i in range(self._size) if w0[i] != ew[i])
+        self._diff_cache = (ew, changed)
+        return changed
+
+    def __call__(self, event: Alert) -> Plan:
+        if (
+            not isinstance(event, Alert)
+            or event.width != self._width
+            or len(event.walls) != self._size
+            or event.goal != self._goal
+        ):
+            raise ValueError("Alert dimensions or goal do not match the D* Lite Grid")
+
+        walls = self._walls.copy()
+        g = self._g.copy()
+        rhs = self._rhs.copy()
+        heap = self._heap.copy()
+        active = self._active.copy()
+
+        s_curr = event.start
+        w = self._width
+        sx, sy = s_curr % w, s_curr // w
+        km = abs(self._start % w - sx) + abs(self._start // w - sy)
+
+        changed = self._changed_cells(event)
+        for cell in changed:
+            walls[cell] = event.walls[cell]
+
+        expansions, self.last_refreshes = self._compute(
+            walls, g, rhs, heap, active, s_curr, km, changed
+        )
+        return self._route(walls, g, s_curr, expansions)
+
+
+class DStarTrip(_DStarCore):
+    """A mutable D* Lite search for one trip with permanent cell closures."""
+
+    def __init__(self, grid: Grid) -> None:
+        super().__init__(grid)
+        self._km = 0
+        self._updated = False
+
+    def initial_plan(self) -> Plan:
+        """Extract the original path and report setup expansions before any update."""
+        if self._updated:
+            raise ValueError("Initial plan is only available before the first update")
+        return self._route(self._walls, self._g, self._start, self.init_nodes)
+
+    def advance(self, start: int, blocked: int) -> Plan:
+        """Persist one closure and return the route and this update's expansions."""
+        for label, cell in (("start", start), ("blocked", blocked)):
+            if type(cell) is not int or not 0 <= cell < self._size:
+                raise ValueError(f"{label} must be an integer cell within the grid")
+            if self._walls[cell]:
+                raise ValueError(f"{label} is already blocked")
+        if blocked in (start, self._goal):
+            raise ValueError("A closure cannot cover the current position or goal")
+
+        py, px = divmod(self._start, self._width)
+        y, x = divmod(start, self._width)
+        self._km += abs(x - px) + abs(y - py)
+        self._start = start
+        self._walls[blocked] = True
+        self._updated = True
+        expansions, self.last_refreshes = self._compute(
+            self._walls, self._g, self._rhs, self._heap, self._active,
+            self._start, self._km, (blocked,),
+        )
+        return self._route(self._walls, self._g, self._start, expansions)
 
 
 def dstar_planner(grid: Grid) -> DStarLitePlanner:

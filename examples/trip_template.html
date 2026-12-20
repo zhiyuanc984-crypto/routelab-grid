@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Route Lab · 连续封路</title>
+<style>
+:root{--ink:#123343;--muted:#506976;--mint:#007866;--amber:#b55410;--edge:#dbe6e4}
+*{box-sizing:border-box}body{margin:0;background:#f1f5f4;color:var(--ink);font:16px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1150px;margin:0 auto;padding:24px 26px 36px}header,.brand,.bar,.legend,.ctrl,.tabs{display:flex;align-items:center;gap:12px}
+header,.bar{justify-content:space-between;flex-wrap:wrap}.brand{font-size:15px;font-weight:750;letter-spacing:2px}.brand span{color:var(--mint)}
+button{background:#fff;border:1px solid #c9dad8;cursor:pointer;color:inherit;line-height:1.15;font-family:inherit;font-size:14px;font-weight:600;border-radius:9px;padding:10px 15px}
+button:hover{background:#e4f6ef}button:disabled{opacity:.4;cursor:default}button[aria-pressed=true]{background:#133848;color:#fff;border-color:#133848}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #dc8718;outline-offset:3px}
+h1{font-size:clamp(25px,3.6vw,40px);line-height:1.26;margin:26px 0 8px;letter-spacing:-.6px}h2{font-size:20px;line-height:1.4;margin:0}
+p{margin:6px 0;color:var(--muted)}.tabs{gap:7px;flex-wrap:wrap;margin:20px 0 12px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,32%);gap:15px}
+article,aside,section{border:1px solid var(--edge);border-radius:17px;padding:22px;background:white;min-width:0}
+.bar{gap:9px}.legend{gap:20px;font-weight:600;font-size:14px}.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend span:before{content:"";display:inline-block;width:25px;border-top:3px solid var(--mint)}
+.legend span+span:before{border-top:3px dashed var(--amber)}
+#plot{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair;overflow:visible;margin:14px 0 0}
+#plot text{fill:var(--muted);font-family:inherit;font-size:13px}
+#plot .tick{fill:#14384a;font-weight:700}
+.ctrl{margin-top:10px;background:#eef5f4;border-radius:10px;padding:8px 12px;gap:10px}
+.ctrl label{font-size:14px;font-weight:600;white-space:nowrap}
+.ctrl button{font-size:19px;width:34px;height:34px;line-height:1;padding:0;flex-shrink:0}
+input{accent-color:var(--mint);width:100%;min-width:45px;cursor:pointer}
+.hint{font-size:14px;margin-top:11px}.legend,#seriesLabel{color:var(--muted)}.first{display:flex;align-items:center;gap:12px 26px;flex-wrap:wrap;background:#e4f2ed;padding:16px 20px;border-radius:14px;margin:0 0 22px}.first>div:first-child{flex:1 1 340px}.first h2{font-size:18px}.first p{font-size:14px;margin:0}.first>div:not(:first-child){display:grid;font-size:14px}.first b{font-size:20px}.first b#fd{color:#994308}.first b#fc{color:#005f4f}.step{font-size:19px}.step span{margin-right:7px;color:var(--mint)}
+aside{background:#113444;color:#fff;border:none;display:flex;flex-direction:column;justify-content:center;gap:15px}
+aside p{margin:0;color:#c8dee5;font-size:14px}aside h2{font-size:21px}
+#win{font-size:26px;line-height:1.3;margin-top:7px;color:#98f1cf}#gap{margin-top:5px;font-size:17px;color:white}
+.net{display:flex;justify-content:space-between;align-items:flex-end;gap:9px;color:#dcecea;font-size:14px}
+.net b{color:#fff;font-size:23px;line-height:1.3}.net span{white-space:nowrap}
+.nbar{margin-top:6px;background:#264b57;height:8px;border-radius:8px}
+.nbar i{display:block;height:100%;border-radius:8px;background:#82e7c3}#db{background:#ffb470}
+.cost{padding:12px 0 0;border-top:1px solid #385865;font-size:14px}
+.cost p{display:flex;justify-content:space-between;gap:8px;margin-top:4px}
+.cost b{font-weight:600;color:white}section{margin-top:15px}
+.wrap{overflow-x:auto;margin:14px 0 4px}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-size:15px}
+th,td{padding:11px 12px;border-bottom:1px solid #e1ebe9}
+th:first-child{text-align:left}thead{font-size:13px;background:#f1f5f4;color:#405d6b}
+.active{color:#005847;background:#e2f7ee;font-weight:650}
+summary{cursor:pointer;font-weight:600;color:#006958}
+details p{font-size:15px}footer{font-size:13px;color:var(--muted);margin-top:20px}
+@media(max-width:850px){.grid{grid-template-columns:minmax(0,1fr)}aside{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}
+.verdict,.cost{grid-column:1/-1}.verdict{display:flex;align-items:baseline;gap:8px 17px;flex-wrap:wrap}.verdict p:first-child{width:100%}#win,#gap{margin:0}}
+@media(max-width:560px){main{padding:16px 11px}article,aside,section{padding:15px}button{padding:9px 10px;font-size:13px}
+h1{margin:21px 0 8px}.tabs{gap:5px}.ctrl{padding:8px;gap:6px}.ctrl label{font-size:13px}.net{display:block}.net b{display:block;font-size:19px}.cost p{flex-wrap:wrap;gap:2px}
+.bar h2,h2{font-size:18px}#win{font-size:23px}.grid{gap:10px}section{margin-top:10px}#plot{margin-top:7px}}
+@media print{body{background:white}header button,.tabs button[aria-pressed=false],.ctrl button,input{display:none}aside{-webkit-print-color-adjust:exact;print-color-adjust:exact}article,aside,section{break-inside:avoid}main{padding:0}.wrap{overflow:visible}th,td{padding:6px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#123343"/><path d="M7 25V12H18V22H27" fill="none" stroke="#96f4ce" stroke-width="3" stroke-linejoin="round"/><circle cx="7" cy="25" r="3.2" fill="white"/><circle cx="27" cy="22" r="3.2" fill="#ffb470"/></svg>ROUTE LAB <span>/ 10</span></div>
+<button type="button" id="lang">English</button>
+</header>
+<h1 data-en="How many closures before D* Lite pulls ahead?">同一趟路上，封路几次后 D* Lite 才更快？</h1>
+<p data-en="D* Lite builds a search tree before departure and updates it along the way. Cap0p tries a local repair and checks whether a shorter route exists. Compare the time spent planning, including setup.">D* Lite 出发前建好搜索树，沿途更新。Cap0p 先尝试局部修复，再按需检查是否有更短的路。把出发前的计算也算进去，看看谁用时更少。</p>
+<nav id="tabs" class="tabs" aria-label="地图尺寸 / Map size"></nav>
+<div class="first">
+<div><h2 class="step" data-en="1 · Four moves of advance notice, all trips">1 · 固定提前 4 格通知，统计全部行程</h2><p id="fixedLabel"></p><p id="before"></p></div>
+<div>Cap0p<b id="fc"></b></div>
+<div>D* Lite<b id="fd"></b></div>
+</div>
+<h2 class="step" data-en="2 · Stress test on trips that stayed connected">2 · 保通压力测试，只比较全程仍有路的行程</h2>
+<p class="hint" id="strategy"></p>
+<div class="grid">
+<article>
+<div class="bar"><h2 data-en="Cumulative planning time (µs)">累计规划耗时（微秒）</h2><div class="legend"><span>Cap0p</span><span>D* Lite</span></div></div>
+<p id="seriesLabel" class="hint"></p>
+<svg id="plot" role="img"></svg>
+<div class="ctrl"><label for="n" data-en="Closures">封路次数</label><button id="minus" type="button" aria-label="减少一次 / Previous">−</button>
+<input type="range" min="1" step="1" id="n"><button id="plus" type="button" aria-label="增加一次 / Next">+</button></div>
+<p class="hint" id="cross"></p>
+</article>
+<aside aria-live="polite" aria-atomic="true">
+<div class="verdict"><p id="at"></p><h2 id="win"></h2><p id="gap"></p></div>
+<div><div class="net"><span>Cap0p</span><b id="cv"></b></div><div class="nbar"><i id="cb"></i></div></div>
+<div><div class="net"><span>D* Lite</span><b id="dv"></b></div><div class="nbar"><i id="db"></i></div></div>
+<p id="wins"></p><p id="mapWins"></p><div class="cost"><b data-en="Setup included above">出发前耗时，已计入上方总额</b><p>Cap0p <b id="cs"></b></p><p>D* Lite <b id="ds"></b></p></div>
+</aside>
+</div>
+<section>
+<div class="bar"><h2 data-en="How do the map sizes compare?">地图大小有影响吗？</h2><b id="which"></b></div>
+<p id="cohort"></p>
+<div tabindex="0" class="wrap"><table>
+<thead><tr><th scope="col" data-en="Map size">地图尺寸</th><th scope="col" data-en="Included / total">纳入 / 总行程</th><th scope="col" data-en="Stopped early">提前终止</th><th scope="col">Cap0p (µs)</th><th scope="col">D* Lite (µs)</th><th scope="col" data-en="First D* Lite lead">D* Lite 首次领先</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<p id="warning" class="hint"></p>
+</section>
+<section>
+<details open><summary data-en="How to read this study">这组实验怎么看？</summary>
+<p id="method"></p>
+<p id="scope"></p>
+</details>
+</section>
+<footer id="foot"></footer>
+</main>
+<noscript>请启用 JavaScript 查看离线图表。Enable JavaScript for the offline chart.</noscript>
+<script type="application/json" id="dataset">__JSON__</script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), set=(k,v)=>$(k).textContent=v;
+const data=JSON.parse($('dataset').textContent);
+const words=[...document.querySelectorAll('[data-en]')].map(el=>[el,el.textContent]);
+let en=false,index=0,n=data.limit;
+const t=(cn,eng)=>en?eng:cn;
+const fmt=x=>x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const dim=g=>g.size==='all'?t('全部尺寸','All sizes'):g.size.replace('x',' × ');
+const nth=k=>t('第 '+k+' 次',k===1?'1 closure':k+' closures');
+const at=k=>t('第 '+k+' 次封路后','After '+nth(k));
+const buttons=data.groups.map((g,i)=>{
+  const b=document.createElement('button');b.type='button';b.onclick=()=>{index=i;refresh()};
+  $('tabs').appendChild(b);return b;
+});
+const plot=$('plot');
+let L=50,R=610,W=634;
+function chart(g){
+  const small=plot.clientWidth<480;
+  W=small?384:690;L=small?56:64;R=W-14;
+  const H=small?225:267,T=17,B=H-31;
+  plot.setAttribute('viewBox','0 0 '+W+' '+H);
+  plot.setAttribute('aria-label',dim(g)+' · '+at(n)+' · Cap0p '+fmt(g.a[n])+' µs · D* Lite '+fmt(g.b[n])+' µs');
+  const ceiling=Math.max(1,...g.a,...g.b);
+  const unit=10**Math.floor(Math.log10(ceiling/4));
+  const step=unit*[1,1.5,2,2.5,3,4,5,6,8,10].find(q=>q*unit*4>=ceiling);
+  const X=k=>L+(R-L)*k/data.limit,Y=v=>B-(B-T)*v/(4*step);
+  const text=(x,y,label,anchor='middle',cls='')=>'<text class="'+cls+'" x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+label+'</text>';
+  const line=(x1,y1,x2,y2,stroke,style='')=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+stroke+'" '+style+'/>';
+  let html='';
+  for(let i=0;i<=4;i++){
+    const y=Y(step*i);
+    html+=line(L,y,R,y,i?'#dfebe7':'#99b0b7');
+    html+=text(L-8,y+4,(step*i).toLocaleString('en-US',{maximumFractionDigits:2}),'end');
+  }
+  const stride=Math.ceil(data.limit/(small?4:8));
+  for(let k=0;k<=data.limit;k++){
+    if(k!==data.limit && k%stride && k!==n)continue;
+    if(k!==n&&Math.abs(X(k)-X(n))<26)continue;
+    if(k!==data.limit&&k!==n&&R-X(k)<24)continue;
+    html+=text(X(k),B+22,k,'middle',k===n?'tick':'');
+  }
+  html+=line(X(n),T,X(n),B,'#4c7183','stroke-dasharray="3 3"');
+  for(const [arr,col,dash] of [[g.a,'#007866',''],[g.b,'#b55410','8 4']]){
+    const points=arr.map((v,k)=>X(k)+','+Y(v)).join(' ');
+    html+='<polyline points="'+points+'" fill="none" stroke="'+col+'" stroke-width="3" stroke-linejoin="round" stroke-dasharray="'+(dash||'none')+'"/>';
+    html+='<circle cx="'+X(n)+'" cy="'+Y(arr[n])+'" r="'+(dash?4.3:6.5)+'" stroke="white" stroke-width="1.8" fill="'+col+'"/>';
+  }
+  plot.innerHTML=html;
+}
+
+function refresh(){
+  const g=data.groups[index],k=data.limit;
+  buttons.forEach((b,i)=>{b.textContent=dim(data.groups[i]);b.setAttribute('aria-pressed',String(i===index))});
+  set('fixedLabel',t(g.maps+' 趟中有 '+g.dead+' 趟因封路中断。每趟计入初始化，直到无路可走或第 '+k+' 次封路。',
+    g.dead+' of '+g.maps+' trips lost their route. Per-trip totals include setup and stop at disconnection or closure '+k+'.'));
+  set('fc',fmt(g.directA)+' µs');set('fd',fmt(g.directB)+' µs');
+  set('before',t('若单独扣除判定无路的最后一次计算，','Excluding the final failed replan on disconnected trips, ')+ 'Cap0p '+fmt(g.beforeA)+' µs · D* Lite '+fmt(g.beforeB)+' µs');
+  set('strategy',t('优先封前方第 4 格。若会堵死，就在前方 1 至 8 格内另选一个仍有路的位置。曲线只看完成 '+k+' 次封路的同一批行程。','Try the fourth cell ahead first. If needed, choose a different cell one to eight moves ahead that keeps a route open. Each point uses the same trips through all '+k+' closures.'));
+  set('seriesLabel',t(dim(g)+' · '+g.fixed+' 趟。横轴是封路次数，0 表示出发准备。',dim(g)+' · '+g.fixed+(g.fixed===1?' trip.':' trips.')+' The horizontal axis counts closures. Zero shows setup.'));
+  set('at',at(n));set('which',at(n));
+  set('mapWins',g.fixed?t('逐图看，D* Lite 在 '+g.fixed+' 张图中的 '+g.mapWins[n]+' 张更快（取各轮配对耗时差的中位数）。','D* Lite led on '+g.mapWins[n]+' of '+g.fixed+' maps by median paired difference across rounds.'):'');
+  $('minus').disabled=n===1;$('plus').disabled=n===k;
+  $('n').value=String(n);$('n').setAttribute('aria-valuetext',at(n));
+  if(g.fixed){
+    const a=g.a[n],b=g.b[n],d=Math.abs(a-b),top=Math.max(a,b,1e-9);
+    set('win',a===b?t('两者用时相同','Times are equal'):(a<b?'Cap0p':'D* Lite')+t(' 用时更少',' takes less time'));
+    $('win').style.color=a<b?'#98f1cf':b<a?'#ffbd80':'#fff';
+    set('gap',t('累计相差 ','Cumulative gap · ')+fmt(d)+' µs');
+    set('cv',fmt(a)+' µs');set('dv',fmt(b)+' µs');
+    $('cb').style.width=100*a/top+'%';$('db').style.width=100*b/top+'%';
+    set('cs',fmt(g.a[0])+' µs');set('ds',fmt(g.b[0])+' µs');
+    set('wins',t('本次封路后，'+data.rounds+' 轮测量中有 '+g.wins[n]+' 轮 D* Lite 的组内平均时间更短。','D* Lite had a lower group mean in '+g.wins[n]+' of '+data.rounds+' rounds at this point.'));
+    let msg=t('在这 '+k+' 次封路内，D* Lite 的累计耗时没有低于 Cap0p。','D* Lite never led within the measured closures.');
+    if(g.first!==null){
+      msg=t('D* Lite 在第 '+g.first+' 次封路后首次领先。','D* Lite first led after closure '+g.first+'. ');
+      msg+=g.stable===null?t('到最后一次时已不再领先。','It did not lead at the final closure.'):
+        g.stable===k?t('最后一个测量点仍需后续实验验证。','The last point cannot establish a lasting lead.'):
+        t('从第 '+g.stable+' 次到第 '+k+' 次都保持领先。','It led throughout closures '+g.stable+' to '+k+'.');
+    }
+    set('cross',msg);chart(g);
+  }else{
+    set('win',t('无完整行程','No complete trips'));set('gap','');set('wins','');set('cross',t('请选择其他地图尺寸。','Select a different map size.'));
+    for(const key of ['cv','dv','cs','ds'])set(key,'—');
+    for(const key of ['cb','db'])$(key).style.width='0%';
+    plot.innerHTML='';plot.removeAttribute('aria-label');
+  }
+  set('cohort',t('保通测试共 '+g.maps+' 趟，'+g.stopped+' 趟提前结束。图表按其余 '+g.fixed+' 趟计算，两种方法累计额外步数合计 '+g.extra+' 步。','Of '+g.maps+' stress-test trips, '+g.stopped+' stopped early. Across the '+g.fixed+' included trips, the two methods added '+g.extra+' steps beyond current shortest routes.'));
+  $('rows').innerHTML=data.groups.map((x,i)=>'<tr'+(i===index?' class="active"':'')+'><th scope="row">'+dim(x)+'</th><td>'+x.fixed+' / '+x.maps+'</td><td>'+x.stopped+'</td><td>'+(x.fixed?fmt(x.a[n]):'—')+'</td><td>'+(x.fixed?fmt(x.b[n]):'—')+'</td><td>'+(x.fixed?(x.first===null?t('未领先','No lead'):nth(x.first)):'—')+'</td></tr>').join('');
+  set('warning',t('“首次领先”指封路后 D* Lite 的组内累计用时首次严格低于 Cap0p。并非每张图都如此，后续也可能反转。','The first lead is the earliest closure with a strictly lower group time for D* Lite. Individual trips can differ and later closures can reverse the order.'));
+  set('method',t('机器人沿 Cap0p 的路线每走一步，前方就永久封闭一格。D* Lite 保留搜索状态。两种算法在相同位置接收相同封路，D* Lite 原先选择的等长路线可能绕开该格。额外步数按每次通知时的剩余最短路计算。','One cell closes permanently after each move along the Cap0p route. D* Lite retains search state. Both planners receive identical positions and closures. A tied D* Lite route may already avoid that cell. Extra steps refer to the shortest remaining path at each alert.'));
+  set('scope',t('先在每轮求组内单趟累计耗时的平均值，再取 '+data.rounds+' 轮的中位数。微秒只计规划用时。第 1 组允许任务因封路而中断，第 2 组筛选出持续连通的行程。两组结果不能直接相减，也不能推断实际机器人的行驶时间。','The figure at each point is the median of '+data.rounds+' round means for cumulative planning time per trip. The first protocol includes disconnected trips. The second selects trips that stay connected. The groups measure different workloads. Neither measures physical travel time.'));
+  set('foot','ROUTE LAB  /  '+t('单机器人网格仿真 · 结果受本机运行环境与地图分布影响。','Single-robot grid simulation · timings depend on hardware and map distribution.'));
+}
+function update(value){
+  n=Math.min(data.limit,Math.max(1,Math.round(value)));refresh();
+}
+$('n').max=data.limit;
+$('n').oninput=e=>update(Number(e.target.value));
+$('minus').onclick=()=>update(n-1);
+$('plus').onclick=()=>update(n+1);
+plot.onclick=e=>{
+  const box=plot.getBoundingClientRect();
+  update(((e.clientX-box.left)*W/box.width-L)*data.limit/(R-L));
+};
+$('lang').onclick=()=>{
+  en=!en;document.documentElement.lang=en?'en':'zh-CN';
+  document.title=t('Route Lab · 连续封路','Route Lab · Repeated closures');
+  set('lang',t('English','中文'));
+  words.forEach(([el,zh])=>{el.textContent=t(zh,el.dataset.en)});
+  refresh();
+};
+window.addEventListener('resize',()=>{const g=data.groups[index];if(g.fixed)chart(g)});
+refresh();
+})();
+</script>
+</body>
+</html>

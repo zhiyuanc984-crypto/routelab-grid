@@ -20,3 +20,7 @@ jobs:
       - run: python -I -m routelab demo --lead 1 4 8 --max-extra 0 2 --prune --dstar --csv smoke.csv
       - run: python -I examples/custom.py
       - run: python -I examples/render_map.py examples/aisle.txt test-map.html --lead 4 --dstar
+      - run: python -I -m routelab trip examples/detour.txt --mode stress --csv trip.csv
+      - run: python -I examples/study_trips.py trip_smoke --per-group 1 --rounds 2
+      - run: python -I examples/study_trips.py trip_smoke --check
+      - run: python -I examples/render_trips.py trip_smoke trip_smoke/index.html

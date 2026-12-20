@@ -1,6 +1,7 @@
-"""Offline command line for single-closure route experiments."""
+"""Offline command line for isolated alerts and persistent trips."""
 
 import argparse
+import csv
 from functools import partial
 from pathlib import Path
 import sys
@@ -8,6 +9,7 @@ import sys
 from ._dstar import dstar_planner
 from .bench import POLICIES, benchmark, limited, write_csv
 from .maps import Grid
+from .trips import paired_trip
 
 
 def _demo_maps():
@@ -26,10 +28,18 @@ def _demo_maps():
 def _parser():
     parser = argparse.ArgumentParser(
         prog="routelab",
-        description="Compare replanning policies after a single cell closes.",
+        description="Compare replanning on isolated alerts or repeated closures.",
         allow_abbrev=False,
     )
     commands = parser.add_subparsers(dest="command", required=True)
+    trip = commands.add_parser("trip", help="Move and close cells on the same trip.")
+    trip.add_argument("map", type=Path, help="A rectangular UTF-8 text map.")
+    trip.add_argument("--limit", type=int, default=16, help="Maximum closures (default 16)")
+    trip.add_argument("--lead", type=int, default=4, help="Preferred warning distance (default 4)")
+    trip.add_argument("--move", type=int, default=1, help="Moves before each alert (default 1)")
+    trip.add_argument("--mode", choices=("direct", "stress"), default="direct",
+                      help="Fixed lead or a simulated preference for survivable closures")
+    trip.add_argument("--csv", type=Path, help="New CSV file. Existing files are protected.")
     for command, description in (
         ("demo", "Compare a short bypass, a long detour and a sealed aisle."),
         ("run", "Run an ASCII map with S (start), G (goal), . (open) and # (wall)."),
@@ -109,6 +119,33 @@ def _print_table(rows):
         print("capN limits excess steps to N. Retry 'limit' means a valid detour was rechecked.")
 
 
+def _trip(args):
+    trip = paired_trip(Grid.load(args.map), limit=args.limit, mode=args.mode,
+                       lead=args.lead, move=args.move)
+    fields = ("k", "start", "blocked", "lead", "remaining", "cap_pops",
+              "dstar_updates", "cap_path", "dstar_path", "terminal")
+    records = []
+    for k, step in enumerate(trip.steps):
+        e = step.alert
+        records.append((k, e.start if e else trip.grid.start,
+                        e.blocked_cell if e else None, e.lead if e else None,
+                        step.optimum, step.cap.nodes, step.dstar.nodes,
+                        " ".join(map(str, step.cap.route)), " ".join(map(str, step.dstar.route)),
+                        trip.stop if k == trip.closures else ""))
+    if args.csv:
+        with args.csv.open("x", encoding="utf-8", newline="") as f:
+            writer = csv.writer(f, lineterminator="\n")
+            writer.writerow(fields)
+            writer.writerows(records)
+    print("Matched trip on the cap0p reference route. Row 0 is initial planning.")
+    print("   k   start    wall   lead  steps   cap pops  D* updates")
+    for k, start, wall, lead, steps, cap, ds, *_ in records:
+        print(f"{k:4} {start:7} {str(wall if k else '-'):>7} {str(lead or '-'):>6}"
+              f" {str(steps if steps is not None else 'stop'):>6} {cap:10} {ds:11}")
+    print(f"Mode {trip.mode}, closures {trip.closures}, stop reason {trip.stop}.")
+    print("Both path lengths checked with BFS. Work counts do not measure time.")
+
+
 def main(argv=None) -> int:
     """Run commands with explicit arguments or sys.argv. Return the process exit code."""
     try:
@@ -116,6 +153,9 @@ def main(argv=None) -> int:
     except SystemExit as exc:
         return int(exc.code)
     try:
+        if args.command == "trip":
+            _trip(args)
+            return 0
         rows = []
         tag = "p" if args.prune else ""
         for case, grid in _cases(args):
@@ -132,7 +172,8 @@ def main(argv=None) -> int:
             print(f"Saved {len(rows)} rows to {args.csv}")
         return 0
     except FileExistsError:
-        print(f"routelab: {args.csv} already exists. Use --force to replace it.", file=sys.stderr)
+        hint = "Choose another file." if args.command == "trip" else "Use --force to replace it."
+        print(f"routelab: {args.csv} already exists. {hint}", file=sys.stderr)
     except (ValueError, OSError) as exc:
         print(f"routelab: {exc}", file=sys.stderr)
     return 2

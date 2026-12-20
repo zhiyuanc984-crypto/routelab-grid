@@ -8,7 +8,7 @@ Existing Python planning frameworks serve broader settings: [PathBench](https://
 
 Route Lab addresses a focused methodological gap in discrete single-agent replanning: **controlled, event-paired comparison between stateless route-repair selectors (`local`, `rule`, `ml`, `hybrid`), suffix-absorbing distance-capped planners (`limited`), scratch A* (`global`), and stateful incremental search (`dstar_planner`, Koenig & Likhachev's D* Lite)**, using only the Python standard library.
 
-This software is a controlled simulation benchmark. It models one point robot, four unit-cost grid moves, an initially shortest route, a known occupancy grid, and one permanent single-cell closure per event. It has no robot hardware controller, continuous kinematics, or physical safety functions.
+This software is a controlled simulation benchmark. It models one point robot, four unit-cost grid moves, an initially shortest route, a known occupancy grid, and either an isolated single-cell closure or sequential permanent closures along one trip. It has no robot hardware controller, continuous kinematics, or physical safety functions.
 
 ## Quick start
 
@@ -21,6 +21,36 @@ python -m routelab run examples/detour.txt --lead 4 --block 12 --max-extra 0 2 -
 python examples/render_map.py examples/detour.txt route.html --lead 4 --block 12 --dstar
 python -m unittest discover -s tests -v
 ~~~
+
+## Repeated closures on one trip
+
+After installation, run these commands from the source directory. Choose new output names each time.
+
+~~~console
+python -m routelab trip examples/detour.txt --mode direct
+python -m routelab trip examples/detour.txt --mode stress --limit 16 --csv trace.csv
+python examples/study_trips.py trip_results
+python examples/study_trips.py trip_results --check
+python examples/render_trips.py trip_results trip_results/index.html
+~~~
+
+Open `trip_results/index.html` offline. For a quick installation check, add `--per-group 1 --rounds 2` to the initial study command. The full study uses 270 maps, two schedules on each map and six timing rounds.
+
+~~~python
+from routelab import Grid, paired_trip
+
+trip = paired_trip(Grid.load("examples/detour.txt"), move=1, lead=4, mode="direct")
+print(trip.closures, trip.stop)
+for step in trip.steps[1:]:
+    print(step.alert.blocked_cell, step.optimum, step.cap.nodes, step.dstar.nodes)
+~~~
+
+Each trip starts with two initial plans at row zero. One simulated robot follows the latest cap0p path. Each alert adds a permanent wall. Both planners receive the same position and blockage. D* Lite keeps its search state. Either planner may choose a different shortest path when distances tie. Each saved distance describes the shortest remaining route **at that alert**. It does not measure total driving distance with knowledge of future closures.
+
+- **Direct** closes the cell four moves ahead by default. All trips count, including the last attempt when no path remains.
+- **Stress** tries to preserve connectivity by changing the warning distance. The time curves use only trips that remain connected through the requested number of closures. This selected sample can have a different mix of maps.
+
+The stop codes are `disconnected` for loss of connectivity, `too_short` for insufficient route length to schedule the next closure, and `limit` for reaching the requested closure count while connected. Read the [study protocol](PROVENANCE.md#repeated-closure-study) before comparing timings.
 
 ## Bring your own map
 
