@@ -5,9 +5,11 @@ type: software
 version: 0.1.0
 date-released: "2026-12-19"
 license: MIT
+repository-code: "https://github.com/zhiyuanc984-crypto/routelab-grid"
 authors:
   - family-names: Cheng
     given-names: Zhiyuan
+    orcid: "https://orcid.org/0009-0009-9972-022X"
 keywords:
   - path-planning
   - dynamic-replanning

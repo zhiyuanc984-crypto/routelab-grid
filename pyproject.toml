@@ -21,6 +21,11 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 
+[project.urls]
+Homepage = "https://github.com/zhiyuanc984-crypto/routelab-grid"
+Repository = "https://github.com/zhiyuanc984-crypto/routelab-grid"
+Issues = "https://github.com/zhiyuanc984-crypto/routelab-grid/issues"
+
 [project.scripts]
 routelab = "routelab.cli:main"
 
