@@ -1,5 +1,11 @@
 # Change log
 
+## 0.3.0 — 2026-12-20
+
+- Added pure-stdlib stateful incremental D* Lite baseline (`DStarLitePlanner`, `dstar_planner`, CLI `--dstar`, and optional `render_map.py --dstar` viewer tab) with per-alert snapshot isolation so paired multi-lead experiments never leak state.
+- Added `examples/study_dstar.py` implementing a two-ledger evaluation (pre-trip initialization cost vs. mid-trip replanning cost) across 270 validation maps (810 paired closures).
+- Expanded automated `unittest` suite to 34 tests including 2,950 exhaustive `4x3` D* Lite block/lead checks while keeping default `0.1.0` / `0.2.0` outputs bit-for-bit unchanged.
+
 ## 0.2.0 — 2026-12-20
 
 - Added `prune=True` option to `limited()` (and `--prune` to the `routelab` CLI) implementing suffix-absorbing branch-and-bound A* rechecks plus a zero-pop straight-corridor parity certificate.

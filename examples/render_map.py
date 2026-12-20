@@ -6,7 +6,7 @@ from functools import partial
 from pathlib import Path
 import sys
 
-from routelab import Grid, alerts, benchmark, limited
+from routelab import Grid, alerts, benchmark, dstar_planner, limited
 
 
 def _t(zh, en):
@@ -22,6 +22,7 @@ NAMES = {
     "rule": _t("规则", "Rule"),
     "ml": _t("机器学习", "Model"),
 }
+DSTAR_LABEL = _t("D* Lite 增量", "D* Lite")
 
 
 def _map(grid, event, results):
@@ -102,6 +103,9 @@ def _summary(r):
                   "Probe up to six cells. Try a local repair only for a confirmed bypass.")
     elif r.policy == "local":
         note = _t("先在附近寻找绕路，找不到就重新搜索终点。", "Try a local repair before resorting to full search.")
+    elif r.policy == "dstar":
+        note = _t("复用出发前建立的反向搜索表，途中仅增量更新受封路影响的节点。",
+                  "Reuses the pre-closure backward search tree and updates only inconsistent states.")
     else:
         note = _t("从收到通知的位置直接重新搜索终点。", "Search from the alert position directly to the goal.")
     if r.reachable:
@@ -110,18 +114,24 @@ def _summary(r):
                  if r.extra else _t("与最短路一样长", "Matches the shortest distance"))
     else:
         extra = _t("封路后无法到达", "Goal unreachable after closure")
-    return (f'<article class="summary {r.policy}"><b>{_decision(r)}</b><p>{note}</p>'
-            f'<div><strong>{r.nodes}</strong>{_t("搜索格数", "A* pops")}</div>'
+    unit_label = _t("状态更新数", "State updates") if r.policy == "dstar" else _t("搜索格数", "A* pops")
+    head = (_t("增量修复到终点", "Incremental repair to the goal")
+            if (r.policy == "dstar" and r.reachable) else _decision(r))
+    return (f'<article class="summary {r.policy}"><b>{head}</b><p>{note}</p>'
+            f'<div><strong>{r.nodes}</strong>{unit_label}</div>'
             f'<div><strong>{r.steps if r.reachable else "—"}</strong>{_t("剩余步数", "Steps left")}</div>'
             f'<p>{extra}</p></article>')
 
 
-def _row(r):
-    choice = _t("局部", "Local") if r.local else _t("全局", "Full")
+def _row(r, labels):
+    if r.policy == "dstar":
+        choice = _t("增量", "Incr.")
+    else:
+        choice = _t("局部", "Local") if r.local else _t("全局", "Full")
     retry = _t("超限", "Limit") if r.over_budget else (_t("无路", "Failed") if r.fallback else "—")
     values = [choice, retry, r.nodes, r.probes, r.model_calls, r.steps, r.extra]
     cells = "".join(f'<td>{v if v is not None else "—"}</td>' for v in values)
-    return f'<tr class="{r.policy}"><th scope="row">{NAMES[r.policy]}</th>{cells}</tr>'
+    return f'<tr class="{r.policy}"><th scope="row">{labels[r.policy]}</th>{cells}</tr>'
 
 
 STYLE = """
@@ -148,15 +158,19 @@ thead{background:#e1ebe9;font-size:13px}tbody tr:last-child>*{border:none}footer
 """
 
 
-def render(grid: Grid, lead: int = 1, block: int | None = None) -> str:
-    """Compare five built-in policies and two distance caps on the same alert."""
+def render(grid: Grid, lead: int = 1, block: int | None = None, *, include_dstar: bool = False) -> str:
+    """Compare five built-in policies, two distance caps, and optional D* Lite on the same alert."""
     if grid.width * grid.height > 40_000:
         raise ValueError("The HTML map supports at most 40,000 cells. Use a smaller map or export CSV.")
     event, = alerts(grid, leads=(lead,), block=block)
+    labels = dict(NAMES)
     caps = {"cap0": limited, "cap2": partial(limited, max_extra=2)}
+    if include_dstar:
+        labels["dstar"] = DSTAR_LABEL
+        caps["dstar"] = dstar_planner(grid)
     rows = benchmark(grid, leads=(lead,), block=block, custom=caps)
     by_name = {r.policy: r for r in rows}
-    results = [by_name[k] for k in NAMES]
+    results = [by_name[k] for k in labels]
     initial, shortest = by_name["hybrid"], by_name["cap0"]
     if initial.reachable and initial.extra:
         save_word = "step" if initial.extra == 1 else "steps"
@@ -167,7 +181,7 @@ def render(grid: Grid, lead: int = 1, block: int | None = None) -> str:
         headline = _t("通道封闭后，怎么少走冤枉路？", "How far does the robot need to travel?")
         hint = _t("切换方案，查看绿色路线与剩余步数。","Switch policies to compare the green route and distance remaining.")
     css, radios, tabs = [STYLE], [], []
-    for key, name in NAMES.items():
+    for key, name in labels.items():
         radios.append(f'<input type="radio" name="policy" id="{key}"'
                       + (" checked" if key == "hybrid" else "") + ">")
         tabs.append(f'<label for="{key}">{name}</label>')
@@ -175,7 +189,7 @@ def render(grid: Grid, lead: int = 1, block: int | None = None) -> str:
         css.append(f"{root} .route.{key}{{display:inline}}{root} .summary.{key}{{display:grid}}"
                    f"{root} tr.{key}{{background:#d9f6eb;color:#005444}}"
                    f"{root} label[for={key}]{{background:#006a58;color:white;border-color:#006a58}}")
-    for key in (*NAMES, "english"):
+    for key in (*labels, "english"):
         css.append(f"#{key}:focus-visible~main label[for={key}]{{outline:3px solid #b26f00}}")
     headings = [_t("策略", "Policy"), _t("首选", "First"), _t("回退", "Retry"),
                 _t("搜索格数", "A* pops"), _t("预检格数", "Probes"), _t("模型调用", "Model calls"),
@@ -205,7 +219,7 @@ def render(grid: Grid, lead: int = 1, block: int | None = None) -> str:
 <h2>{_t('逐项对照','Per-policy results')}</h2>
 <div class="scroll" tabindex="0"><table>
 <thead><tr>{''.join('<th scope="col">'+h+'</th>' for h in headings)}</tr></thead>
-<tbody>{''.join(_row(r) for r in results)}</tbody></table></div>
+<tbody>{''.join(_row(r, labels) for r in results)}</tbody></table></div>
 <footer>
 <p>{_t('局部找不到路或绕路超过限制时，改做全局搜索。两次搜索都计入。预检和模型计算单列，搜索格数不能直接代表耗时。','Full search follows a failed or over-limit patch. Both searches count. Probes and model calls are separate. Search counts do not measure time.')}</p>
 <p>{_t('从收到通知的位置计算剩余步数。额外步数以封路后的最短路为准。横线表示无法到达。','Steps start at the alert. Extra steps are measured against the shortest remaining route after closure. A dash means the goal is unreachable.')}</p>
@@ -219,9 +233,10 @@ def main(argv=None):
     parser.add_argument("output", type=Path)
     parser.add_argument("--lead", type=int, default=1)
     parser.add_argument("--block", type=int)
+    parser.add_argument("--dstar", action="store_true", help="Include incremental D* Lite")
     args = parser.parse_args(argv)
     try:
-        text = render(Grid.load(args.input), args.lead, args.block)
+        text = render(Grid.load(args.input), args.lead, args.block, include_dstar=args.dstar)
         with args.output.open("x", encoding="utf-8", newline="\n") as out:
             out.write(text)
     except FileExistsError:

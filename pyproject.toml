@@ -4,14 +4,14 @@ build-backend = "flit_core.buildapi"
 
 [project]
 name = "routelab-grid"
-version = "0.2.0"
+version = "0.3.0"
 description = "Paired grid replanning experiments with single-cell closures"
 readme = "README.md"
 license = {file = "LICENSE"}
 authors = [{name = "Zhiyuan Cheng"}]
 requires-python = ">=3.10"
 dependencies = []
-keywords = ["path-planning", "replanning", "robotics", "grid-search", "benchmark"]
+keywords = ["path-planning", "replanning", "dstar-lite", "robotics", "grid-search", "benchmark"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",

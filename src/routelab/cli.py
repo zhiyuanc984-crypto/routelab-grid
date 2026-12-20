@@ -5,12 +5,12 @@ from functools import partial
 from pathlib import Path
 import sys
 
+from ._dstar import dstar_planner
 from .bench import POLICIES, benchmark, limited, write_csv
 from .maps import Grid
 
 
 def _demo_maps():
-    # Same straight route and endpoints. Only the height of the bypass changes.
     wall = "#####################"
     aisle = "#...................#"
     ends = "#.#################.#"
@@ -58,6 +58,10 @@ def _parser():
             "--prune", action="store_true",
             help="Prune redundant distance-cap rechecks with suffix absorption and lower bounds.",
         )
+        cmd.add_argument(
+            "--dstar", action="store_true",
+            help="Also run incremental D* Lite (pre-initialized on the unblocked map).",
+        )
         cmd.add_argument("--csv", type=Path, metavar="PATH", help="Save per-policy results.")
         cmd.add_argument(
             "--force", action="store_true",
@@ -80,7 +84,6 @@ def _cases(args):
     if args.command == "demo":
         return _demo_maps()
     grid = Grid.load(args.map)
-    # samefile also protects hard links, symlinks and alternative path spellings.
     if args.csv and args.csv.exists() and args.csv.samefile(args.map):
         raise ValueError("output would overwrite the input map. Choose another --csv path")
     return [(args.map.name, grid)]
@@ -115,9 +118,11 @@ def main(argv=None) -> int:
     try:
         rows = []
         tag = "p" if args.prune else ""
-        custom = {f"cap{d}{tag}": partial(limited, max_extra=d, prune=args.prune)
-                  for d in args.max_extra}
         for case, grid in _cases(args):
+            custom = {f"cap{d}{tag}": partial(limited, max_extra=d, prune=args.prune)
+                      for d in args.max_extra}
+            if args.dstar:
+                custom["dstar"] = dstar_planner(grid)
             rows.extend(benchmark(grid, leads=tuple(args.lead), block=args.block,
                                   policies=tuple(args.policies), case=case, custom=custom))
         if args.csv:
