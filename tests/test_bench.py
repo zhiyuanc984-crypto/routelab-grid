@@ -133,12 +133,14 @@ class BenchTests(unittest.TestCase):
             self.assertEqual(main(["demo","--max-extra","0","0"]), 2)
 
     def test_pruned_recheck_preserves_exact_bounds_and_saves_pops(self):
+        # Straight corridor certificate: 0 extra pops needed when detour is +2
         e_line, = alerts(Grid.parse(".........\nS.......G"))
         hybrid_line = solve(e_line, "hybrid")
         pruned_line = limited(e_line, max_extra=0, prune=True)
         self.assertEqual(pruned_line, hybrid_line)
         self.assertFalse(pruned_line.over_budget)
 
+        # Aisle map: pruned cap0 proves 17-step bypass optimal with fewer pops than unpruned cap0
         aisle = Grid.load(Path(__file__).resolve().parents[1] / "examples" / "aisle.txt")
         e_aisle, = alerts(aisle, leads=(4,))
         unpruned = limited(e_aisle, max_extra=0, prune=False)
@@ -146,6 +148,7 @@ class BenchTests(unittest.TestCase):
         self.assertEqual(len(pruned.route) - 1, shortest(e_aisle))
         self.assertLess(pruned.nodes, unpruned.nodes)
 
+        # Detour map: pruned cap0 and cap2 still shorten 34 -> 30 steps
         e_detour, = alerts(self.grid, leads=(4,), block=12)
         for cap in (0, 2):
             ans = limited(e_detour, max_extra=cap, prune=True)
@@ -178,7 +181,7 @@ class BenchTests(unittest.TestCase):
         for seed in range(5_000_001, 5_000_040):
             grid = Grid.random(31, 19, 0.26, seed)
             try:
-                alerts(grid, leads=(1, 3))
+                evs = alerts(grid, leads=(1, 3))
             except ValueError:
                 continue
             rows = benchmark(

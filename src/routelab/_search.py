@@ -108,6 +108,11 @@ def recheck_suffix(grid, width, start, path, block, candidate_steps, max_extra=0
     route strictly shorter than (candidate_steps - max_extra) exists, proving
     the candidate already satisfies the excess-distance bound. When a route is
     returned, it is guaranteed to have the exact post-closure shortest length.
+
+    Stopping on the open part of the old route is the reusable path of
+    Path-Adaptive A* (Hernandez, Meseguer, Sun & Koenig, 2009, ICAPS-09). This
+    version adds an upper bound from a local patch. It keeps no heuristic values
+    between closures, which Path-Adaptive A* and MPAA* do.
     """
     last_idx = len(path) - 1
     goal = path[last_idx]
@@ -119,12 +124,14 @@ def recheck_suffix(grid, width, start, path, block, candidate_steps, max_extra=0
     if h0 >= threshold:
         return None, 0
 
-    orig_steps = last_idx
+    orig_steps = last_idx - (block - (path.index(start) if path[0] != start and start in path else 0))
+    # Exact pre-closure suffix length from start when start lies at its alert index:
     for idx in range(block - 1, -1, -1):
         if path[idx] == start:
             orig_steps = last_idx - idx
             break
     if grid[path[block]] and (sx == gx or sy == gy) and orig_steps == h0:
+        # Unique straight Manhattan segment is blocked; 4-grid parity forces L* >= h0 + 2.
         if candidate_steps <= h0 + 2 + max_extra:
             return None, 0
 

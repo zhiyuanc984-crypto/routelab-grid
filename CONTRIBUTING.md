@@ -11,6 +11,10 @@ python -m pip install .
 python -I -m unittest discover -s tests -v
 python -I -m routelab demo --lead 1 4 8 --max-extra 0 2 --prune --dstar --csv smoke.csv
 python -I examples/custom.py
+python -I examples/study_environments.py env_smoke --fast
+python -I examples/plot_figures.py env_smoke env_smoke/figures
+python -I examples/study_baselines.py baseline_smoke --fast
+python -I examples/study_baselines.py baseline_smoke --check
 ~~~
 
 Keep examples deterministic and free of machine-specific paths. The core `routelab` package must remain runnable on a standard CPU using only the Python standard library.
@@ -20,13 +24,13 @@ Keep examples deterministic and free of machine-specific paths. The core `routel
 When filing an issue, please include:
 
 1. Your operating system and Python version (`python --version`).
-2. A minimal ASCII map (`S`, `G`, `.`, `#`) that you have permission to share publicly, along with `--block`, `--lead`, and `--policies` / `--max-extra`.
+2. A minimal ASCII map (`S`, `G`, `.`, `#`) or a Moving AI `.map` file that you have permission to share publicly, along with the command and flags you used (for example `--block`, `--lead`, `--diagonal`, `--cluster`).
 3. Expected versus observed outputs (do not attach private data or credentials).
 
-## Proposing new policies or metrics
+## Proposing new policies, terrains or metrics
 
-When proposing a replanning policy or cost metric:
+When proposing a replanning policy, map generator or cost metric:
 
 1. State the exact information available to the planner at alert time and how pre-search probes, node expansions, and fallback searches are counted.
-2. Add unit tests under `tests/` verifying path legality and distance invariants against an independent shortest-path oracle (including unreachable post-closure cases).
+2. Add unit tests under `tests/` verifying path legality and distance invariants against an independent shortest-path oracle (breadth-first search for 4-connected unit costs, Dijkstra for 8-connected or multi-cell cases), including unreachable post-closure cases.
 3. Keep hardware-dependent wall-clock timing scripts separate from deterministic unit-test assertions.

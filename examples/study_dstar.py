@@ -81,6 +81,7 @@ def totals(rows):
 
 def measure_two_ledger(map_records):
     """Measure both pre-trip setup ledger (per map) and mid-trip replanning ledger (per event)."""
+    # 1. Pre-trip setup ledger: Forward A* initial route (used by route-based methods) vs D* Lite initial tree
     astar_init_nodes = 0
     dstar_init_nodes = 0
     astar_init_us_samples = []
@@ -103,6 +104,7 @@ def measure_two_ledger(map_records):
             dstar_planner(g)
         dstar_init_us_samples.append(round((time.perf_counter_ns() - t0) / len(map_records) / 1000, 3))
 
+    # 2. Mid-trip response ledger: cyclic batch timing across paired (event, pre-initialized dstar)
     paired = []
     for _, g, block, _ in map_records:
         ds = dstar_planner(g)

@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Route Lab · 连续封路实验</title>
+<style>
+:root{--ink:#16334a;--quiet:#4d6272;--edge:#d8e3e8;--blue:#006ca5;--red:#b54702;--mint:#067062}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f6f7;color:var(--ink);font:16px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102f42;color:#fff}
+main,.mast{max-width:1080px;margin:auto;padding:22px 24px 32px}
+.row,.controls,.tabs{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row{justify-content:space-between}
+.brand{display:flex;align-items:center;gap:11px;letter-spacing:2px;font-size:14px;font-weight:700}
+.brand span{letter-spacing:.5px;font-weight:400;color:#bfd5de}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,3.5vw,36px);line-height:1.35;margin:18px 0 10px}
+h2{font-size:clamp(21px,2.55vw,27px);line-height:1.4}
+h3{font-size:18px;margin:20px 0 6px}
+header p{color:#cfe0e8}
+button,select{color:var(--ink);background:white;padding:9px 14px;font:inherit;font-size:15px;border-radius:8px;border:1px solid #c9dade;cursor:pointer}
+button:hover,select:hover{border-color:var(--mint)}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #38ab93;outline-offset:2px}
+#lang{background:transparent;color:#fff;border-color:#638397}
+.tabs{gap:7px;margin-bottom:18px}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white;font-weight:600}
+section,.totals{background:white;padding:24px;border:1px solid var(--edge);border-radius:16px}
+.totals{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 18px;margin:0 0 18px;padding:16px 22px}
+.totals div{display:grid}
+small,.muted,.totals span,footer{color:var(--quiet);font-size:14px}
+.totals b{font-size:25px;line-height:1.3}
+section p{margin:9px 0}
+.details,.figure,.notice,.controls,.focus{margin:16px 0}
+.notice{background:#e8f5f1;color:#154a45;padding:13px 17px;border-left:4px solid #168675;border-radius:4px 10px 10px 4px}
+.figure,.scroll{overflow:auto}
+.figure img{display:block;max-width:100%;height:auto;margin:auto}
+.figure{padding:8px 0;border-top:1px solid var(--edge)}
+.scroll{margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap;text-align:right}
+td,th{border-bottom:1px solid #e1eaee;padding:10px 13px}
+th{background:#eef3f6;font-weight:600}
+td:first-child,th:first-child{text-align:left}
+td.good{color:#006b57;font-weight:700}
+.focus{display:grid;grid-template-columns:minmax(160px,1fr) minmax(220px,2fr);gap:20px;background:#eef5f8;border-radius:12px;padding:20px}
+.focus b{display:block;font-size:clamp(30px,4vw,46px);line-height:1.15;margin:5px 0}
+.focus p{margin:4px 0;font-size:14px}
+.bars{align-self:center}
+.bars .row{gap:3px;font-size:15px;font-weight:600}
+.track{height:10px;background:#dae6ec;border-radius:8px;overflow:hidden;margin:6px 0 12px}
+.track:last-child{margin-bottom:0}
+.track div{height:100%;border-radius:8px;background:var(--blue)}
+#dsBar{background:var(--red)}
+label{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--quiet)}
+summary{color:var(--mint);font-weight:600;cursor:pointer}
+footer{margin:20px 0}
+#fast{background:#fff1d7;color:#754511;border-color:#c48021}
+[hidden]{display:none!important}
+@media(max-width:720px){
+ main,.mast{padding:16px 12px 22px}
+ section,.totals{padding:15px}
+ .totals{grid-template-columns:repeat(2,1fr)}
+ .focus{grid-template-columns:1fr;gap:10px;padding:14px}
+ .figure img{min-width:680px}
+ button,select{font-size:14px;padding:7px 10px}
+ .brand{letter-spacing:1px}
+ .brand span{font-size:12px}
+ td,th{padding:8px}
+}
+@media print{.tabs,#lang{display:none}.scroll,.figure{overflow:visible}section{padding:8px;border:none}table{font-size:10px}td,th{padding:5px}.focus{break-inside:avoid}body{background:white}}
+</style>
+</head>
+<body>
+<header><div class="mast">
+<div class="row"><div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#214f64"/><path d="M7 23V10H17V22H25" fill="none" stroke="#87e0c2" stroke-width="3"/><circle cx="7" cy="23" r="3" fill="white"/><circle cx="25" cy="22" r="3" fill="#ffb172"/></svg>ROUTE LAB <span id="version"></span></div><button id="lang" type="button">English</button></div>
+<h1 data-en="Which planner takes less time when roads close?">连续封路时，哪种算法规划路线更快？</h1>
+<p data-en="cap0p repairs the current route and checks for shortcuts. D* Lite reuses its search tree. The comparison includes initial planning and subsequent updates.">cap0p 尝试修复原路线并检查是否有更短的路。D* Lite 保留搜索树，沿途更新。两者都计入出发前的准备和途中改路耗时。</p>
+</div></header>
+<main>
+<noscript>请启用 JavaScript 以查看离线交互数据。 Enable JavaScript to explore this offline report.</noscript>
+<p id="fast" class="notice" hidden data-en="Quick test with reduced samples. Use this run to check installation only.">快速测试使用了较少的地图和计时轮次，适合检查安装和功能。</p>
+<div class="totals" id="totals"></div>
+<nav class="tabs" aria-label="实验 / Experiments">
+<button data-en="Overview" aria-pressed="true">总览</button>
+<button data-en="A · Terrain">A · 地形</button>
+<button data-en="B · Large grids">B · 大地图</button>
+<button data-en="C · Motion and barriers">C · 移动与封路</button>
+<button data-en="D · Planner selection">D · 自动选算法</button>
+</nav>
+<section id="overview">
+<h2 data-en="How to read the time ratios">先看相同地图上，两种算法的耗时比</h2>
+<p data-en="The ratio divides D* Lite mean time by cap0p mean time. Above 1, cap0p takes less time. Below 1, D* Lite takes less time. A dash marks a missing comparison.">用 D* Lite 平均耗时除以 cap0p 平均耗时。大于 1，cap0p 更快。小于 1，D* Lite 更快。横线表示缺少可比较的结果。</p>
+<p class="notice" id="headline"></p>
+<button id="explore" type="button" data-en="Compare connected and disconnected trips →">切换有路与断路行程，查看差别 →</button>
+<div class="figure"><img alt="不同地形和尺寸下的耗时比 / Time ratios by terrain and size" src="@@overview_benchmark.svg@@"></div>
+<h3 data-en="What happened after each closure?">封路后还有路可走吗？</h3>
+<div class="scroll"><table id="eventTable"></table></div>
+<p class="muted" id="pathNote"></p>
+</section>
+<section id="terrain" hidden>
+<h2 data-en="When did D* Lite first take the lead?">D* Lite 从第几次封路开始领先？</h2>
+<p data-en="The stress test moves the closure when possible to keep a route open. The crossover curve uses only maps that stayed connected through the limit. The time columns include every stress trip, including the final failed replan.">压力测试会在必要时调整封路位置，尽量保持通行。反超点只比较到上限仍有路的行程。表中的两列平均时间统计全部压力行程，包含最终确认无路的计算。</p>
+<div class="controls"><label><span data-en="Terrain">地形</span><select id="at"></select></label><label><span data-en="Size">尺寸</span><select id="az"></select></label></div>
+<p class="notice" id="cross" aria-live="polite"></p>
+<div class="scroll"><table id="tableA"></table></div>
+<div class="figure"><img alt="累计耗时曲线 / Cumulative time" src="@@fig1_terrain_crossovers.svg@@"></div>
+</section>
+<section id="scale" hidden>
+<h2 data-en="How much does disconnection change the comparison?">把断路行程单独看，速度差距会变多少？</h2>
+<p data-en="Select a terrain and compare all stress trips with trips that remained connected or lost the route. The last closure can disconnect the map even when its number equals the limit.">选择地形和尺寸，切换全部行程、到上限仍有路和断路三组。最后一次封路恰好堵死道路的行程计入断路组。</p>
+<div class="controls">
+<label><span data-en="Terrain">地形</span><select id="bt"></select></label>
+<label><span data-en="Size">尺寸</span><select id="bz"></select></label>
+<label><span data-en="Trips">统计范围</span><select id="bc"></select></label>
+</div>
+<div class="focus" aria-live="polite">
+<div><small data-en="D* Lite time ÷ cap0p time">D* Lite 耗时 ÷ cap0p 耗时</small><b id="ratio"></b><p id="sizeNote"></p></div>
+<div class="bars"><div class="row"><span>cap0p</span><span id="capTime"></span></div><div class="track"><div id="capBar"></div></div><div class="row"><span>D* Lite</span><span id="dsTime"></span></div><div class="track"><div id="dsBar"></div></div></div>
+</div>
+<p class="muted" id="filterNote"></p>
+<div class="scroll"><table id="parts"></table></div>
+<details class="details"><summary data-en="See each map in the selected group">展开当前组的逐图耗时</summary><div class="scroll"><table id="byMap"></table></div></details>
+<h3 data-en="Large grids · all stress trips">大地图全部压力行程</h3>
+<div class="scroll"><table id="tableB"></table></div>
+<p class="muted" data-en="The scaling plot also includes the smaller maps from experiment A. The direct closure comparison uses experiment A only.">下图的尺寸对比还包括实验 A 的小地图。固定位置封路的对照来自实验 A。</p>
+<div class="figure"><img alt="地图规模与断路计算 / Size and disconnection" src="@@fig2_scale_and_disconnect.svg@@"></div>
+</section>
+<section id="motion" hidden>
+<h2 data-en="Changing the closure shape and allowing diagonal moves">改变障碍形状，允许机器人斜着走</h2>
+<p data-en="We tested a single cell, a three-cell bar and a 2 × 2 block. Walls, boundaries and protected endpoints can reduce the number of new blocked cells. Diagonal moves cannot cut corners.">封路模板包括单格、三格横栏和 2 × 2 方块。已有墙体、地图边界和受保护的起终点可能减少实际新增的障碍格。八方向移动不能斜穿墙角。</p>
+<p id="motionNote" class="notice"></p>
+<div class="scroll"><table id="tableC"></table></div>
+<p class="muted" data-en="The same maps are reused across motion settings. Times include setup and all responses until the trip stops.">各移动规则重复使用同一批地图。时间包括初始规划以及行程结束前的所有响应。</p>
+<div class="figure"><img alt="不同封路形状与移动规则的比较 / Motion and cluster results" src="@@fig3_octile_and_clusters.svg@@"></div>
+</section>
+<section id="selector" hidden>
+<h2 data-en="Does choosing a planner automatically save time?">出发前自动挑选算法，能节省时间吗？</h2>
+<p id="decisions"></p>
+<p class="notice" id="decisionNote"></p>
+<div class="scroll"><table id="costs"></table></div>
+<h3 data-en="Compare maps with equal weight">让每张测试地图拥有相同权重</h3>
+<p id="mapNote"></p>
+<div class="scroll"><table id="mapStats"></table></div>
+<p class="muted" data-en="Each map can contribute several tasks. The table above averages tasks within a map, then averages across maps. The chart below sums all tasks, giving more weight to maps with more tasks.">同一张地图可以产生多个任务。上表先在每张图内部求平均，再对各图等权平均。下图直接加总全部任务的时间，任务多的地图权重更大。</p>
+<div class="figure"><img alt="选择器的总成本 / Total cost of planner selection" src="@@fig4_auto_selector.svg@@"></div>
+</section>
+<footer id="scope"></footer>
+</main>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const data=JSON.parse($('data').textContent);
+const {config,events,selector,decisions,terrains,large,scaling,regimes}=data;
+const K=config.limit;
+let en=false;
+const t=(cn,eng)=>en?eng:cn;
+const words=[...document.querySelectorAll('[data-en]')].map(el=>[el,el.textContent]);
+const buttons=[...document.querySelectorAll('.tabs button')];
+const panels=[...document.querySelectorAll('main section')];
+const fmt=(x,n=0)=>x.toLocaleString('en-US',{maximumFractionDigits:n,minimumFractionDigits:n});
+const ms=x=>fmt(x/1000,3);
+const signed=x=>(x>0?'+':'')+fmt(x,3);
+const dim=s=>s.replace('x',' × ');
+const frac=(n,d)=>n+' / '+d;
+const pval=p=>p<.001?'< 0.001':fmt(p,3);
+const ratio=(a,b)=>a>0?fmt(b/a,2)+'×':'—';
+const set=(id,s)=>{$(id).textContent=s};
+const unique=keys=>[...new Set(keys)];
+const sizes=unique(large.map(r=>r.size));
+const layoutNames={random:['随机','Random'],warehouse:['仓库','Warehouse'],corridors:['走廊','Corridors'],rooms:['多房间','Rooms']};
+const layout=key=>t(...layoutNames[key]);
+const stopName=k=>({all:t('全部行程','All trips'),limit:t('到上限仍有路','Connected at limit'),
+  disconnected:t('确认断路','Disconnected'),too_short:t('路线过短','Route too short')})[k];
+const mean=(rows,f)=>rows.reduce((sum,x)=>sum+f(x),0)/rows.length;
+function selectOptions(id,values,label,initial){
+  const sel=$(id), prev=sel.value;
+  sel.replaceChildren(...values.map(k=>new Option(label(k),k)));
+  sel.value=values.includes(prev)?prev:initial;
+}
+function table(id,header,rows){
+  const target=$(id);
+  target.replaceChildren();
+  for(const [i,values] of [header,...rows].entries()){
+    const row=target.insertRow();
+    for(const [j,value] of values.entries()){
+      const col=document.createElement(i?'td':'th');
+      if(!i)col.scope='col';
+      col.textContent=value;
+      row.appendChild(col);
+    }
+  }
+}
+function openPanel(i){
+  panels.forEach((p,j)=>{p.hidden=i!==j;buttons[j].setAttribute('aria-pressed',String(i===j))});
+}
+function setup(){
+  document.documentElement.lang=en?'en':'zh-CN';
+  document.title=t('Route Lab · 连续封路实验','Route Lab · Repeated closures');
+  set('lang',t('English','中文'));
+  for(const [el,cn] of words)el.textContent=t(cn,el.dataset.en);
+  set('version','v'+data.version+'  /  '+t('实验 11','STUDY 11'));
+  $('fast').hidden=!config.fast;
+  const grids=Object.keys(terrains), dims=Object.keys(terrains[grids[0]]);
+  selectOptions('at',grids,layout,grids[0]);
+  selectOptions('az',dims,dim,dims.at(-1));
+  const kinds=unique(large.map(r=>r.terrain));
+  selectOptions('bt',kinds,layout,kinds.includes('corridors')?'corridors':kinds[0]);
+  selectOptions('bz',sizes,dim,sizes.at(-1));
+  const stops=['all','limit','disconnected'];
+  if(large.some(r=>r.stop==='too_short'))stops.push('too_short');
+  selectOptions('bc',stops,stopName,'all');
+  const e=events.all;
+  const numbers=[
+    [e.trips,t('A–C 模拟行程','A–C simulated trips')],
+    [e.events,t('封路事件','Closure events')],
+    [e.reachable,t('封路后仍可达','Still reachable')],
+    [e.unreachable,t('封路后不可达','No remaining path')]
+  ];
+  $('totals').replaceChildren(...numbers.map(([value,label])=>{
+    const box=document.createElement('div'),n=document.createElement('b'),l=document.createElement('span');
+    n.textContent=fmt(value);l.textContent=label;box.append(n,l);return box;
+  }));
+  table('eventTable',[t('实验','Experiment'),...numbers.map(x=>x[1].replace('A–C ',''))],
+    ['a','b','c'].map(x=>{
+      const g=events['exp_'+x];
+      return [x.toUpperCase(),g.trips,fmt(g.events),fmt(g.reachable),fmt(g.unreachable)];
+    }));
+  const example=scaling[kinds.includes('corridors')?'corridors':kinds[0]][sizes.at(-1)];
+  const gridLabel=dim(sizes.at(-1))+' '+layout(kinds.includes('corridors')?'corridors':kinds[0]);
+  const allRatio=ratio(example.total_cap_us,example.total_dstar_us);
+  const fullRatio=ratio(example.full_cap_us,example.full_dstar_us);
+  set('headline',t('以 '+gridLabel+' 为例，全部 '+example.maps+' 张图的耗时比为 '+allRatio+'。','For '+gridLabel+', the time ratio across all '+example.maps+' maps is '+allRatio+'. ')+
+    (example.full_n?t('只看第 '+K+' 次封路后仍有路的 '+example.full_n+' 张图，耗时比为 '+fullRatio+'。','Among the '+example.full_n+' maps connected after '+K+' closures, the ratio is '+fullRatio+'.'):
+      t('没有地图在封路达到上限后仍然连通。','No map stayed connected through the limit.')));
+  set('pathNote',t('两种算法在全部 '+fmt(e.reachable)+' 次仍可达的更新中，给出的剩余路线代价均等于当时最短路代价。'+fmt(e.unreachable)+' 次断路单独统计。机器人无法预知下一次封路。',
+    'Both planners matched the shortest remaining cost on all '+fmt(e.reachable)+' reachable updates. The '+fmt(e.unreachable)+' disconnects count separately. The robot cannot foresee the next closure.'));
+  const title=t('地形','Terrain'),size=t('尺寸','Size'),full=t('仍有路 / 全部','At limit / all');
+  let rows=[];
+  for(const [name,cells] of Object.entries(terrains)){
+    for(const [s,g] of Object.entries(cells)){
+      const q=g.stress_all_stats;
+      rows.push([layout(name),dim(s),frac(g.stress_full_n,g.maps),g.first_crossover??'—',ms(q.mean_a),ms(q.mean_b),frac(q.wins_b,q.n),pval(q.p_value)]);
+    }
+  }
+  table('tableA',[title,size,full,t('首次领先','First lead'),'cap0p (ms)','D* Lite (ms)',t('D* 更快','D* wins'),'p'],rows);
+  rows=[];
+  for(const name of kinds)for(const s of sizes){
+    const g=scaling[name][s];
+    rows.push([layout(name),dim(s),frac(g.full_n,g.maps),ms(g.total_cap_us),ms(g.total_dstar_us),
+      ratio(g.total_cap_us,g.total_dstar_us),ratio(g.full_cap_us,g.full_dstar_us),pval(g.stats.p_value)]);
+  }
+  table('tableB',[title,size,full,'cap0p (ms)','D* Lite (ms)',t('全部比值','All ratio'),t('仍有路比值','Connected ratio'),t('全部 p','All p')],rows);
+  const c=events.exp_c;
+  set('motionNote',t('共 '+fmt(c.events)+' 次封路。其中 '+fmt(c.reachable)+' 次仍可达，剩余路径代价与 Dijkstra 一致。另有 '+fmt(c.unreachable)+' 次无法通行。',
+    'Of '+fmt(c.events)+' closures, '+fmt(c.reachable)+' left a path with verified Dijkstra cost and '+fmt(c.unreachable)+' disconnected the goal.'));
+  rows=Object.values(regimes).map(g=>[g.diagonal?8:4,g.cluster,frac(g.full_n,g.trips),g.mean_closures,
+    ms(g.stats.mean_a),ms(g.stats.mean_b),frac(g.stats.wins_b,g.trips),pval(g.stats.p_value)]);
+  table('tableC',[t('方向','Directions'),t('封路模板','Shape'),full,t('平均封路次数','Mean closures'),'cap0p (ms)','D* Lite (ms)',t('D* 更快','D* wins'),'p'],rows);
+  set('scope',t('本机 Python '+data.python+' 网格仿真 · 最多 '+K+' 次封路。每张图先取 '+config.rounds+' 轮累计规划耗时的中位数，再对组内地图取均值。p 为双侧配对 Wilcoxon 近似值，供探索性比较。未计入机器人行驶或仿真耗时。',
+    'Local Python '+data.python+' simulation · Up to '+K+' closures. Each time is a group mean of per-trip medians over '+config.rounds+' rounds. Approximate two-sided paired Wilcoxon p-values are exploratory. Travel and simulation time are excluded.'));
+  renderA();renderB();renderD();
+}
+function renderA(){
+  const c=terrains[$('at').value][$('az').value],q=c.stress_all_stats;
+  const msg=!c.stress_full_n?t('没有行程保持连通到上限，无法判断反超点。','No trip remained connected at the limit. No crossover can be estimated.'):
+    c.first_crossover===null?t('完成全部封路的行程中，未观察到 D* Lite 平均累计耗时领先。','D* Lite did not lead on average over the full cohort.'):
+    t('在 '+c.stress_full_n+' 张到上限仍有路的图中，D* Lite 首次平均领先发生在第 '+c.first_crossover+' 次封路。','Across '+c.stress_full_n+' maps connected through the limit, D* Lite first led at closure '+c.first_crossover+'.');
+  set('cross',msg+t(' 全部 '+c.maps+' 张图的平均规划时间为 cap0p '+ms(q.mean_a)+' ms，D* Lite '+ms(q.mean_b)+' ms。',
+    ' Mean over all '+c.maps+' maps · cap0p '+ms(q.mean_a)+' ms, D* Lite '+ms(q.mean_b)+' ms.'));
+}
+function renderB(){
+  const terrain=$('bt').value,size=$('bz').value,filter=$('bc').value;
+  const all=large.filter(r=>r.terrain===terrain&&r.size===size);
+  const group=all.filter(r=>filter==='all'||r.stop===filter);
+  const n=group.length;
+  set('sizeNote',layout(terrain)+'  ·  '+frac(n,all.length)+t(' 张地图',' maps'));
+  const h=[t('算法','Planner'),t('初始规划 (ms)','Setup (ms)'),t('后续累计 (ms)','Updates (ms)'),t('合计 (ms)','Total (ms)')];
+  const parts=[];
+  for(const key of ['cap','ds']){
+    const total=n?mean(group,r=>r[key]):0;
+    const init=n?mean(group,r=>r[key+'Init']):0;
+    set(key+'Time',n?ms(total)+' ms':'—');
+    const biggest=n?Math.max(mean(group,r=>r.cap),mean(group,r=>r.ds)):0;
+    $(key+'Bar').style.width=(biggest?100*total/biggest:0)+'%';
+    parts.push([key==='cap'?'cap0p':'D* Lite',...([init,total-init,total].map(x=>n?ms(x):'—'))]);
+  }
+  table('parts',h,parts);
+  set('ratio',n?ratio(mean(group,r=>r.cap),mean(group,r=>r.ds)):'—');
+  const disconnected=group.filter(r=>r.stop==='disconnected').length;
+  const full=group.filter(r=>r.stop==='limit').length;
+  const short=n-full-disconnected;
+  set('filterNote',n?t('选中 '+n+' 张图。封路 '+K+' 次后仍有路 '+full+' 张，断路 '+disconnected+' 张，路线过短 '+short+' 张。各列为每趟平均规划时间。',
+    'Of '+n+' selected maps, '+full+' stayed connected through '+K+' closures, '+disconnected+' disconnected and '+short+' ran out of path. Columns show means per trip.'):
+    t('这个组合没有符合条件的地图。请选择其他统计范围。','No maps match this filter. Choose another group.'));
+  table('byMap',[t('地图种子','Seed'),t('封路次数','Closures'),t('停止原因','Stop'),'cap0p (ms)','D* Lite (ms)',t('耗时比','Ratio')],
+    group.map(r=>[r.seed,r.k,stopName(r.stop),ms(r.cap),ms(r.ds),ratio(r.cap,r.ds)]));
+}
+function renderD(){
+  const d=decisions,tot=d.totals_ms,s=selector,m=s.map_stats;
+  const vs=(other)=>other>0?signed(100*(tot.learned_auto-other)/other)+'%':'—';
+  set('decisions',t('决策树用 '+fmt(d.train_tasks)+' 项任务训练。测试集有 '+fmt(s.maps)+' 张地图，产生 '+fmt(s.tasks)+' 项任务。按任务计算，决策树选中更快算法的比例为 '+fmt(d.learned_accuracy_pct,1)+'%，固定使用 cap0p 为 '+fmt(s.cap_accuracy_pct,2)+'%。',
+    'Training used '+fmt(d.train_tasks)+' tasks. The '+fmt(s.maps)+' test maps produced '+fmt(s.tasks)+' tasks. The tree matched the faster planner on '+fmt(d.learned_accuracy_pct,1)+'% of tasks. Always choosing cap0p matched it on '+fmt(s.cap_accuracy_pct,2)+'%.'));
+  set('decisionNote',t('自动选择的总耗时为 '+fmt(tot.learned_auto,2)+' ms，固定使用 cap0p 为 '+fmt(tot.always_cap0p,2)+' ms。相对固定 cap0p 的耗时变化为 '+vs(tot.always_cap0p)+'，相对旧规则为 '+vs(tot.default_rule)+'。负值表示节省时间。',
+    'The selector took '+fmt(tot.learned_auto,2)+' ms in total. Fixed cap0p took '+fmt(tot.always_cap0p,2)+' ms. Time change vs fixed cap0p was '+vs(tot.always_cap0p)+' and vs the old rule was '+vs(tot.default_rule)+'. Negative means time saved.'));
+  table('costs',[t('相对固定 cap0p 的耗时差','Change vs fixed cap0p'),t('全部任务 (ms)','All tasks (ms)')],[
+    [t('选择不同算法带来的净差','Net change from planner choices'),signed(s.choice_delta_ms)],
+    [t('提取特征和作出选择','Feature extraction and selection'),signed(s.overhead_ms)],
+    [t('合计','Total change'),signed(s.total_delta_ms)]
+  ]);
+  set('mapNote',t('逐图比较平均耗时，固定 cap0p 在 '+m.wins_a+' 张图更快，自动选择在 '+m.wins_b+' 张图更快，另有 '+m.ties+' 张持平。',
+    'On per-map means, fixed cap0p led on '+m.wins_a+' maps, the tree led on '+m.wins_b+' and '+m.ties+' were tied.'));
+  table('mapStats',[t('地图数','Maps'),'cap0p (ms)',t('自动选择 (ms)','Selector (ms)'),t('配对均值差 95% 区间 (ms)','95% CI for mean change (ms)')],
+    [[m.n,ms(m.mean_a),ms(m.mean_b),ms(m.ci95_diff_low)+' – '+ms(m.ci95_diff_high)]]);
+}
+for(const id of ['at','az'])$(id).onchange=renderA;
+for(const id of ['bt','bz','bc'])$(id).onchange=renderB;
+buttons.forEach((b,i)=>{b.onclick=()=>openPanel(i)});
+$('lang').onclick=()=>{en=!en;setup()};
+$('explore').onclick=()=>{
+  $('bt').value=large.some(r=>r.terrain==='corridors')?'corridors':large[0].terrain;
+  $('bz').value=sizes.at(-1);$('bc').value='all';renderB();openPanel(2);
+  $('bc').focus();
+};
+setup();
+</script>
+</body>
+</html>

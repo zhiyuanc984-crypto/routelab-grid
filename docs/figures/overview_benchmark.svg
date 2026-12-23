@@ -1,0 +1,81 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='968' height='506' viewBox='0 0 968 506' role='img'>
+<rect width='968' height='506' fill='white'/>
+<title>Planning time by map layout   ·   Up to 16 closures</title>
+<desc>Mean D* Lite time ÷ mean cap0p time    ·    Below 1× favors D* Lite    ·    Above 1× favors cap0p</desc>
+<text x='32.0' y='34.0' font-size='20' text-anchor='start' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>Planning time by map layout   ·   Up to 16 closures</text>
+<text x='32.0' y='58.0' font-size='13' text-anchor='start' font-weight='normal' fill='#455d70' font-family='Helvetica, Arial, sans-serif'>Mean D* Lite time ÷ mean cap0p time    ·    Below 1× favors D* Lite    ·    Above 1× favors cap0p</text>
+<text x='32.0' y='82.0' font-size='13' text-anchor='start' font-weight='normal' fill='#455d70' font-family='Helvetica, Arial, sans-serif'>Bold values include all stress trips, even when the route is lost. The second line uses only trips still connected at the limit.</text>
+<text x='218.0' y='112.0' font-size='13' text-anchor='middle' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>31×19</text>
+<text x='378.0' y='112.0' font-size='13' text-anchor='middle' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>61×39</text>
+<text x='538.0' y='112.0' font-size='13' text-anchor='middle' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>121×79</text>
+<text x='698.0' y='112.0' font-size='13' text-anchor='middle' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>201×129</text>
+<text x='858.0' y='112.0' font-size='13' text-anchor='middle' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>256×256</text>
+<text x='32.0' y='161.0' font-size='13' text-anchor='start' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>Random</text>
+<rect x='140.0' y='124.0' width='156.0' height='66.0' fill='rgb(255,252,250)' stroke='#d9d9d9' fill-opacity='1.0'/>
+<text x='218.0' y='151.0' font-size='18' text-anchor='middle' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>1.09×</text>
+<text x='218.0' y='174.0' font-size='13' text-anchor='middle' font-weight='normal' fill='#222222' font-family='Helvetica, Arial, sans-serif'>0.95×   ·   2/20</text>
+<rect x='300.0' y='124.0' width='156.0' height='66.0' fill='rgb(255,249,245)' stroke='#d9d9d9' fill-opacity='1.0'/>
+<text x='378.0' y='151.0' font-size='18' text-anchor='middle' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>1.19×</text>
+<text x='378.0' y='174.0' font-size='13' text-anchor='middle' font-weight='normal' fill='#222222' font-family='Helvetica, Arial, sans-serif'>0.85×   ·   6/20</text>
+<rect x='460.0' y='124.0' width='156.0' height='66.0' fill='rgb(255,255,254)' stroke='#d9d9d9' fill-opacity='1.0'/>
+<text x='538.0' y='151.0' font-size='18' text-anchor='middle' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>1.01×</text>
+<text x='538.0' y='174.0' font-size='13' text-anchor='middle' font-weight='normal' fill='#222222' font-family='Helvetica, Arial, sans-serif'>0.53×   ·   5/20</text>
+<rect x='620.0' y='124.0' width='156.0' height='66.0' fill='#f3f7fa' stroke='none' fill-opacity='1.0'/>
+<text x='698.0' y='161.0' font-size='12' text-anchor='middle' font-weight='normal' fill='#455d70' font-family='Helvetica, Arial, sans-serif'>Not tested</text>
+<rect x='780.0' y='124.0' width='156.0' height='66.0' fill='#f3f7fa' stroke='none' fill-opacity='1.0'/>
+<text x='858.0' y='161.0' font-size='12' text-anchor='middle' font-weight='normal' fill='#455d70' font-family='Helvetica, Arial, sans-serif'>Not tested</text>
+<text x='32.0' y='231.0' font-size='13' text-anchor='start' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>Warehouse</text>
+<rect x='140.0' y='194.0' width='156.0' height='66.0' fill='rgb(255,247,241)' stroke='#d9d9d9' fill-opacity='1.0'/>
+<text x='218.0' y='221.0' font-size='18' text-anchor='middle' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>1.27×</text>
+<text x='218.0' y='244.0' font-size='13' text-anchor='middle' font-weight='normal' fill='#222222' font-family='Helvetica, Arial, sans-serif'>1.22×   ·   11/20</text>
+<rect x='300.0' y='194.0' width='156.0' height='66.0' fill='rgb(255,229,211)' stroke='#d9d9d9' fill-opacity='1.0'/>
+<text x='378.0' y='221.0' font-size='18' text-anchor='middle' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>2.11×</text>
+<text x='378.0' y='244.0' font-size='13' text-anchor='middle' font-weight='normal' fill='#222222' font-family='Helvetica, Arial, sans-serif'>1.93×   ·   13/20</text>
+<rect x='460.0' y='194.0' width='156.0' height='66.0' fill='rgb(254,219,192)' stroke='#d9d9d9' fill-opacity='1.0'/>
+<text x='538.0' y='221.0' font-size='18' text-anchor='middle' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>2.91×</text>
+<text x='538.0' y='244.0' font-size='13' text-anchor='middle' font-weight='normal' fill='#222222' font-family='Helvetica, Arial, sans-serif'>2.42×   ·   16/20</text>
+<rect x='620.0' y='194.0' width='156.0' height='66.0' fill='rgb(254,206,170)' stroke='#d9d9d9' fill-opacity='1.0'/>
+<text x='698.0' y='221.0' font-size='18' text-anchor='middle' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>4.20×</text>
+<text x='698.0' y='244.0' font-size='13' text-anchor='middle' font-weight='normal' fill='#222222' font-family='Helvetica, Arial, sans-serif'>2.86×   ·   9/12</text>
+<rect x='780.0' y='194.0' width='156.0' height='66.0' fill='rgb(254,184,132)' stroke='#d9d9d9' fill-opacity='1.0'/>
+<text x='858.0' y='221.0' font-size='18' text-anchor='middle' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>8.56×</text>
+<text x='858.0' y='244.0' font-size='13' text-anchor='middle' font-weight='normal' fill='#222222' font-family='Helvetica, Arial, sans-serif'>6.34×   ·   10/12</text>
+<text x='32.0' y='301.0' font-size='13' text-anchor='start' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>Rooms</text>
+<rect x='140.0' y='264.0' width='156.0' height='66.0' fill='rgb(255,247,242)' stroke='#d9d9d9' fill-opacity='1.0'/>
+<text x='218.0' y='291.0' font-size='18' text-anchor='middle' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>1.25×</text>
+<text x='218.0' y='314.0' font-size='13' text-anchor='middle' font-weight='normal' fill='#222222' font-family='Helvetica, Arial, sans-serif'>1.29×   ·   9/20</text>
+<rect x='300.0' y='264.0' width='156.0' height='66.0' fill='rgb(255,224,201)' stroke='#d9d9d9' fill-opacity='1.0'/>
+<text x='378.0' y='291.0' font-size='18' text-anchor='middle' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>2.49×</text>
+<text x='378.0' y='314.0' font-size='13' text-anchor='middle' font-weight='normal' fill='#222222' font-family='Helvetica, Arial, sans-serif'>1.72×   ·   7/20</text>
+<rect x='460.0' y='264.0' width='156.0' height='66.0' fill='rgb(255,236,222)' stroke='#d9d9d9' fill-opacity='1.0'/>
+<text x='538.0' y='291.0' font-size='18' text-anchor='middle' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>1.73×</text>
+<text x='538.0' y='314.0' font-size='13' text-anchor='middle' font-weight='normal' fill='#222222' font-family='Helvetica, Arial, sans-serif'>1.73×   ·   20/20</text>
+<rect x='620.0' y='264.0' width='156.0' height='66.0' fill='rgb(252,254,255)' stroke='#d9d9d9' fill-opacity='1.0'/>
+<text x='698.0' y='291.0' font-size='18' text-anchor='middle' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>0.95×</text>
+<text x='698.0' y='314.0' font-size='13' text-anchor='middle' font-weight='normal' fill='#222222' font-family='Helvetica, Arial, sans-serif'>0.78×   ·   11/12</text>
+<rect x='780.0' y='264.0' width='156.0' height='66.0' fill='rgb(231,245,253)' stroke='#d9d9d9' fill-opacity='1.0'/>
+<text x='858.0' y='291.0' font-size='18' text-anchor='middle' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>0.67×</text>
+<text x='858.0' y='314.0' font-size='13' text-anchor='middle' font-weight='normal' fill='#222222' font-family='Helvetica, Arial, sans-serif'>0.50×   ·   11/12</text>
+<text x='32.0' y='371.0' font-size='13' text-anchor='start' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>Corridors</text>
+<rect x='140.0' y='334.0' width='156.0' height='66.0' fill='rgb(255,246,239)' stroke='#d9d9d9' fill-opacity='1.0'/>
+<text x='218.0' y='361.0' font-size='18' text-anchor='middle' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>1.30×</text>
+<text x='218.0' y='384.0' font-size='13' text-anchor='middle' font-weight='normal' fill='#222222' font-family='Helvetica, Arial, sans-serif'>1.31×   ·   8/20</text>
+<rect x='300.0' y='334.0' width='156.0' height='66.0' fill='rgb(255,221,196)' stroke='#d9d9d9' fill-opacity='1.0'/>
+<text x='378.0' y='361.0' font-size='18' text-anchor='middle' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>2.71×</text>
+<text x='378.0' y='384.0' font-size='13' text-anchor='middle' font-weight='normal' fill='#222222' font-family='Helvetica, Arial, sans-serif'>2.39×   ·   5/20</text>
+<rect x='460.0' y='334.0' width='156.0' height='66.0' fill='rgb(254,197,154)' stroke='#d9d9d9' fill-opacity='1.0'/>
+<text x='538.0' y='361.0' font-size='18' text-anchor='middle' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>5.49×</text>
+<text x='538.0' y='384.0' font-size='13' text-anchor='middle' font-weight='normal' fill='#222222' font-family='Helvetica, Arial, sans-serif'>3.67×   ·   4/20</text>
+<rect x='620.0' y='334.0' width='156.0' height='66.0' fill='rgb(254,187,137)' stroke='#d9d9d9' fill-opacity='1.0'/>
+<text x='698.0' y='361.0' font-size='18' text-anchor='middle' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>7.36×</text>
+<text x='698.0' y='384.0' font-size='13' text-anchor='middle' font-weight='normal' fill='#222222' font-family='Helvetica, Arial, sans-serif'>5.14×   ·   8/12</text>
+<rect x='780.0' y='334.0' width='156.0' height='66.0' fill='rgb(254,184,132)' stroke='#d9d9d9' fill-opacity='1.0'/>
+<text x='858.0' y='361.0' font-size='18' text-anchor='middle' font-weight='bold' fill='#222222' font-family='Helvetica, Arial, sans-serif'>18.27×</text>
+<text x='858.0' y='384.0' font-size='13' text-anchor='middle' font-weight='normal' fill='#222222' font-family='Helvetica, Arial, sans-serif'>8.98×   ·   4/12</text>
+<rect x='32.0' y='425.0' width='22.0' height='13.0' fill='rgb(131,203,244)' stroke='none' fill-opacity='1.0'/>
+<text x='62.0' y='436.0' font-size='13' text-anchor='start' font-weight='normal' fill='#222222' font-family='Helvetica, Arial, sans-serif'>D* Lite lower</text>
+<rect x='210.0' y='425.0' width='22.0' height='13.0' fill='rgb(254,184,132)' stroke='none' fill-opacity='1.0'/>
+<text x='240.0' y='436.0' font-size='13' text-anchor='start' font-weight='normal' fill='#222222' font-family='Helvetica, Arial, sans-serif'>cap0p lower</text>
+<text x='384.0' y='436.0' font-size='13' text-anchor='start' font-weight='normal' fill='#455d70' font-family='Helvetica, Arial, sans-serif'>Shading follows the all-trip ratio. A dash means no ratio is available.</text>
+<text x='32.0' y='468.0' font-size='13' text-anchor='start' font-weight='normal' fill='#455d70' font-family='Helvetica, Arial, sans-serif'>Counts show connected trips / total at k = 16. Times include setup and all replanning calls on this CPU.</text>
+</svg>

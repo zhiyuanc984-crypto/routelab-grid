@@ -4,14 +4,14 @@ build-backend = "flit_core.buildapi"
 
 [project]
 name = "routelab-grid"
-version = "0.4.0"
-description = "Paired grid replanning experiments with isolated and repeated closures"
+version = "0.5.0"
+description = "Paired grid replanning benchmarks across structured terrains, multi-cell closures and 8-connected motion"
 readme = "README.md"
 license = {file = "LICENSE"}
 authors = [{name = "Zhiyuan Cheng"}]
 requires-python = ">=3.10"
 dependencies = []
-keywords = ["path-planning", "replanning", "dstar-lite", "robotics", "grid-search", "benchmark"]
+keywords = ["path-planning", "replanning", "dstar-lite", "robotics", "grid-search", "benchmark", "warehouse-robotics", "algorithm-selection"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
@@ -33,5 +33,5 @@ routelab = "routelab.cli:main"
 name = "routelab"
 
 [tool.flit.sdist]
-include = ["LICENSE", "CITATION.cff", "examples/", "tests/", "CONTRIBUTING.md", "PROVENANCE.md", "CHANGELOG.md"]
+include = ["LICENSE", "CITATION.cff", "examples/", "tests/", "docs/figures/", "CONTRIBUTING.md", "PROVENANCE.md", "CHANGELOG.md"]
 exclude = ["**/__pycache__", "**/*.pyc", "dist/", "outputs/", "experiment/", "results/"]
