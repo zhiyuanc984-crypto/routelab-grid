@@ -14,6 +14,7 @@ baseline_results/
 baseline_smoke/
 trip_results/
 trip_smoke/
+studies/answer_first/tools/liboracle.so
 wh.txt
 general.csv
 smoke.csv

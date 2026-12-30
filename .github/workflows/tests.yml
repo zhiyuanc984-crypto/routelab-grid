@@ -24,3 +24,5 @@ jobs:
       - run: python -I examples/study_trips.py trip_smoke --per-group 1 --rounds 2
       - run: python -I examples/study_trips.py trip_smoke --check
       - run: python -I examples/render_trips.py trip_smoke trip_smoke/index.html
+      - run: python -I studies/answer_first/demo.py
+      - run: python -I studies/answer_first/report.py --check

@@ -1,5 +1,13 @@
 # Change log
 
+## 0.6.0 — 2026-12-30
+
+- Added `routelab.planners` with the new planner `AnswerFirst`. After a closure it answers from its last table of distances and repairs the table later, while the robot moves. Its rivals MPGAA*, MPGAA*-back, D* Extra Lite and D* Lite share the same interface. All of them accept closures, reopened cells, several cells at once and diagonal moves.
+- Added the answer-first study (`studies/answer_first`) with 12,790 fixed trips on official Moving AI maps, results per trip, all tables, a runner, a figure and a demo without downloads. The mean longest wait per trip was less than half that of every rival on all four map types.
+- Documented where answer-first is slow, above all when walls open.
+- The trips and results of this study are available under ODC-By 1.0. The software stays under the MIT License.
+- Added tests for all new planners on random maps, and for the recorded files and quoted numbers of the study.
+
 ## 0.5.0 — 2026-12-23
 
 - Added Multipath Adaptive A* (`MPAATrip`) and an inlined D* Lite (`FastDStarTrip`). The original `DStarTrip` is unchanged.
