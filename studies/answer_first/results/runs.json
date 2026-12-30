@@ -1,0 +1,68 @@
+{
+ "computer": {
+  "processor": "Intel(R) Core(TM) i9-14900HX",
+  "cores": 32,
+  "system": "Windows 10.0.26300",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]"
+ },
+ "formal": {
+  "began": "2026-12-23 03:54",
+  "ended": "2026-12-23 08:10",
+  "records": 38370,
+  "fingerprint": "4382413a328a61d53612b03e2ae26c9928f70fd147d547ae2a66c92136155447",
+  "trips": {
+   "sha256": "5b9b97eb6534fbfe58025a0f7f143f5eeed4d4e3d50f2073068b869e1dafdbbe",
+   "content_sha256": "d65e5d71cd7b14e8e5f0a1bdc49372487ffa41a61cb289fbd22addc4dfaa7167"
+  },
+  "programs": {
+   "planners.py": "969707e139ef191a29a32750035716070eda406943347ffe533aa8da43f4b060",
+   "replay.py": "9bd6f39ea35b27962beb01588fdaf382f829022d7b280ffffe0acacbf45c8818",
+   "maps.py": "5b6bc298196b9d869f137be27c937519a8b2d2ca921ad65531b2055b08c86b20"
+  },
+  "raw": {
+   "bytes": 49455615,
+   "sha256": "0c9190a5e350e5e7e431fd1f30492e2aee79efe42e30406e31e8b42fe77a0bd4"
+  }
+ },
+ "many_closures": {
+  "began": "2026-12-23 20:49",
+  "ended": "2026-12-23 21:12",
+  "records": 3840,
+  "fingerprint": "8e0df78f493b880030bd55f60ddea67fca99cfac29316ba6e91b4f25d38b77f2",
+  "trips": {
+   "sha256": "206a2f70e71f614ebacd0383857e8e7960fd8aa36982d32dce69c512a0163221",
+   "content_sha256": "297c698e7554099396a575c21a3dfb0285e170204ad1855c7234a711ffdff896"
+  },
+  "programs": {
+   "planners.py": "969707e139ef191a29a32750035716070eda406943347ffe533aa8da43f4b060",
+   "choice.py": "b2c0ba687e178eec16e90a6805642426f3686e5e51f2910112307fcdd1d0c1a6",
+   "replay.py": "c492b3b7e6ab33d4cb50ad0eb90fc8f550e9fde7015f5ee7da1aa41a4c3782c7",
+   "walk.py": "edb6ef1c73118ebcb21cde43c91138f690dbfb41c0b2fbc57fcd7a186a1eb681",
+   "maps.py": "dfe5ff67d494088a1bdb296d1241a82d9f69c7ce46a1e66044b5e580d4566406"
+  },
+  "raw": {
+   "bytes": 19582347,
+   "sha256": "aebefd20742b2e1476bef0a76f6b3aeabcddc456d2db977c113b8689acf9c550"
+  }
+ },
+ "improved_rivals": {
+  "began": "2026-12-24 14:03",
+  "ended": "2026-12-24 16:44",
+  "records": 4080,
+  "fingerprint": "73e03fb4d6563068d9268f46a9f8310a6e0486cfadf0a13422a3c79e9c3848a0",
+  "trips": {
+   "sha256": "4aed7fe2cb6784d34fa6a868ec886a0e01cd995fff2a65d28cdc904e31d8d1d2",
+   "content_sha256": "62eefc27768a554e29ca0880cfd8b8be989cb7e8986900cfc3074979db3d529b"
+  },
+  "programs": {
+   "planners.py": "969707e139ef191a29a32750035716070eda406943347ffe533aa8da43f4b060",
+   "improved.py": "436953ffb656a20ad2dbd26bee1cd5febbed94af983eeabd870c1b80f6a1725b",
+   "replay.py": "9bd6f39ea35b27962beb01588fdaf382f829022d7b280ffffe0acacbf45c8818",
+   "maps.py": "5b6bc298196b9d869f137be27c937519a8b2d2ca921ad65531b2055b08c86b20"
+  },
+  "raw": {
+   "bytes": 6989400,
+   "sha256": "30d2a9952c161997199f2d9d83352bdd5e2c9eabd4847a079423e25d96f8f844"
+  }
+ }
+}

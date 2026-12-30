@@ -36,7 +36,7 @@ from .selector import (
 from .stats import PairedStats, paired_comparison, wilcoxon_signed_rank
 from .trips import Trip, TripStep, paired_trip
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 __all__ = [
     "CLUSTER_SHAPES",
     "DEFAULT_SELECTOR",

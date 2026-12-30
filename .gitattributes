@@ -1,2 +1,10 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# The recorded runs of the answer-first study are tied to the exact bytes of these files, also on Windows
+src/routelab/planners.py text eol=lf
+studies/** text=auto eol=lf
+*.gz binary
+
+# One row per trip and planner. Too long to read in a diff
+studies/*/results/*.csv linguist-generated

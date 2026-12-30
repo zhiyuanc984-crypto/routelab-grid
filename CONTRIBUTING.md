@@ -15,7 +15,11 @@ python -I examples/study_environments.py env_smoke --fast
 python -I examples/plot_figures.py env_smoke env_smoke/figures
 python -I examples/study_baselines.py baseline_smoke --fast
 python -I examples/study_baselines.py baseline_smoke --check
+python -I studies/answer_first/demo.py
+python -I studies/answer_first/report.py --check
 ~~~
+
+`src/routelab/planners.py` and the programs, trips and results in `studies/answer_first` belong to recorded runs, and tests compare their hashes. Put a changed planner into a new file.
 
 Keep examples deterministic and free of machine-specific paths. The core `routelab` package must remain runnable on a standard CPU using only the Python standard library.
 
